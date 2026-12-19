@@ -3,7 +3,7 @@ const themes=['Animal Friends','Rainy Days','Playtime','On the Farm','Fresh Frui
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const id=i=>'U'+String(i+1).padStart(2,'0'), label=i=>'Unit '+id(i).slice(1)
 const get=async path=>{const res=await fetch(root+path+stamp);if(!res.ok)throw Error(path);return res.json()}
-let meanings,icons,units,voice,state={},timer,active='',view,i,d,s,rate=1,hidden=false,query=''
+let ipa,pictures,meanings,icons,units,voice,state={},timer,active='',view,i,d,s,rate=1,hidden=false,query=''
 try{state=JSON.parse(localStorage.getItem('chivasEnglish1'))||{}}catch{}
 function notify(t){$('#toast').textContent=t;$('#toast').className='show';clearTimeout(timer);timer=setTimeout(()=>$('#toast').className='',3200)}
 function save(){try{localStorage.setItem('chivasEnglish1',JSON.stringify(state))}catch{notify('Thiết bị không cho phép lưu tiến độ.')}}
@@ -51,20 +51,62 @@ function report(){
  }).join('')}<p>Tiến độ được lưu riêng trên thiết bị này. Mỗi từ đã nhớ, bài đã đọc và lần hoàn thành kiểm tra đầu tiên được tính một bước.</p>`
 }
 function shell(){
- return `<div class="crumb">${btn('home',icon('chevron-left')+'Trang chủ','link')} / ${label(i)}</div><div class="title">${art(i)}<div><h1>${themes[i]}</h1><span>${d.vocabulary.length} mục từ · ${d.readings.length} bài đọc</span></div></div>
- <div class="tabs">${tabs.map(([v,n,t])=>btn(v,icon(n)+t,(view===v||v==='words'&&view==='write')?'selected':'')).join('')}</div>
+ return `<div class="crumb">${btn('home',icon('chevron-left')+'Trang chủ','link')} / ${label(i)}</div><div class="title">${art(i)}<div><h1>${label(i)} · ${themes[i]}</h1><span>${d.vocabulary.length} mục từ · ${d.readings.length} bài đọc</span></div></div>
+ <div class="tabs">${tabs.map(([v,n,t])=>btn(v,icon(n)+t,(view===v||v==='words'&&['write','practice'].includes(view))?'selected':'')).join('')}</div>
  ${d.status==='partial'?'<p class="note">Unit bổ sung · Một số bản chép và mục từ đang được đối chiếu.</p>':''}
- ${({words,read,prompt:promptView,test,write})[view]()}`
+ ${({words,read,prompt:promptView,test,write,practice})[view]()}`
 }
 const sound=(kind,index)=>voice[id(i)][kind][index]
 function playBtn(key,cls='primary'){return btn('play:'+key,icon('play')+'Nghe','player '+cls,'Nghe hoặc tạm dừng')}
 const speed=()=>btn('speed',rate+'×','speed','Tốc độ phát')
+const modes=['Thẻ từ','Nghe chọn ảnh','Ảnh chọn từ','Ảnh viết từ']
+const modeIcons=['book-open','headphones','circle-check','pen-line']
+const pictureKey=w=>pictures[id(i)][w]
+const picUrl=k=>root+'pictures/'+k+'.webp?v=1'
+const pic=(k,alt='')=>`<img class="vpic" src="${picUrl(k)}" alt="${esc(alt)}" decoding="async">`
+function modeBar(v){
+ return '<div class="modes">'+modes.map((name,j)=>btn('mode:'+j,icon(modeIcons[j],18)+name,v===j?'selected':'')).join('')+'</div>'
+}
+function poolFor(mode){
+ return shuffle(d.vocabulary.map((a,j)=>({a,j,img:pictureKey(a)})).filter(({a,img})=>img&&!pictures.exclude.includes(img)&&(mode!==3||/^[a-zA-Z ’'-]+$/.test(a))))
+}
+function imageQuestion(mode,item,pool){
+ const {a,j,img}=item
+ const options=mode===3?null:shuffle([a,...shuffle(pool.filter(t=>t.img!==img&&t.a!==a)).slice(0,3).map(t=>t.a)])
+ return {a,img,mode,options,key:sound('words',j)}
+}
+function beginPractice(mode){
+ const pool=poolFor(mode)
+ s.drill={mode,pos:0,qs:pool.slice(0,8).map(item=>imageQuestion(mode,item,pool)),answers:[],finished:false}
+ save();go('practice')
+}
+function question(q,answer){
+ const imageChoice=q.mode===1
+ return `<h2>${['','Nghe và chọn ảnh','Chọn từ đúng với ảnh','Viết từ trong ảnh'][q.mode]}</h2>
+ ${imageChoice?'<div class="controls">'+playBtn(q.key)+speed()+'</div>':pic(q.img,'Hình minh họa cần đoán')}
+ ${q.options?'<div class="choices">'+q.options.map((a,k)=>btn('answer:'+k,imageChoice?pic(pictureKey(a)):esc(a),a===answer?'current':'',imageChoice?'Ảnh '+(k+1):'')).join('')+'</div>':input(answer||'')}`
+}
+function practice(){
+ const z=s.drill
+ if(!z)return words()
+ const j=z.pos,q=z.qs[j],total=z.qs.length
+ const isRight=k=>correct(z.qs[k],z.answers[k])
+ const board=z.finished?`<h2>${z.qs.filter((_,k)=>isRight(k)).length}/${total} câu đúng</h2>
+ <p>${modes[z.mode]} · Kết quả luyện tập riêng</p>
+ ${btn('mode:'+z.mode,icon('rotate-ccw')+'Làm lại','primary')}
+ ${z.qs.map((item,k)=>`<div class="recap">${pic(item.img)}<div><strong>${esc(item.a)}</strong><br><span class="${isRight(k)?'good':'bad'}">${isRight(k)?'✓ Chính xác':'Bạn chọn: '+esc(z.answers[k])}</span></div>${btn('play:'+item.key,icon('volume-2'),'square','Nghe lại')}</div>`).join('')}`
+ :`<div class="between"><small>Luyện tập</small>${j+1}/${total}</div>${progress(j+1,total)}${question(q,z.answers[j])}
+ <div class="between">${j?btn('back','Quay lại','link'):'<span></span>'}${btn('step',j===total-1?'Chấm điểm':'Tiếp theo'+icon('arrow-right'),'primary')}</div>`
+ return modeBar(z.mode)+'<section class="panel narrow center exercise">'+board+'</section>'
+}
 function words(){
- const w=s.w,known=s.words.includes(w)
- return `<div class="columns"><section class="panel center"><div class="between"><small>Thẻ ${w+1} / ${d.vocabulary.length}</small>${speed()}</div>
- <div class="flash">${btn('play:'+sound('words',w),icon('volume-2',32),'round','Nghe từ')}<h2 lang="en">${esc(d.vocabulary[w])}</h2>
- ${meanings[id(i)]?.[d.vocabulary[w]]?btn('meaning','Xem nghĩa','meaning'):''}
- ${btn('known',icon('check')+(known?'Đã nhớ':'Đánh dấu đã nhớ'),known?'primary':'secondary')}</div>
+ const w=s.w,known=s.words.includes(w),a=d.vocabulary[w]
+ return modeBar(0)+`<div class="columns"><section class="panel center deck"><div class="between"><small>Thẻ ${w+1} / ${d.vocabulary.length}</small>${speed()}</div>
+ <div class="flash">${pic(pictureKey(a),a)}
+ <div class="soundWord"><h2 lang="en">${esc(a)}</h2>${btn('play:'+sound('words',w),icon('volume-2',24),'round','Nghe từ')}</div>
+ ${ipa[a]?'<div class="ipa">/'+esc(ipa[a])+'/</div>':''}
+ ${meanings[id(i)]?.[a]?btn('meaning','Xem nghĩa','meaning'):''}</div>
+ <div class="memory">${btn('again','Chưa nhớ','secondary')}${btn('known',icon('check')+('Đã nhớ'),known?'primary mastered':'primary')}</div>
  <div class="between">${btn('prev',icon('arrow-left'),'square','Thẻ trước')}${btn('write',icon('pen-line',18)+'Luyện viết','link')}${btn('next',icon('arrow-right'),'square','Thẻ sau')}</div></section>
  ${list(false)}</div>`
 }
@@ -135,19 +177,25 @@ function generate(){
  qs.push({a,hint,title:r.title,options:shuffle([a,...other.slice(0,3)])})
  }
  for(const {a,j} of shuffle(pool.slice(4).filter(q=>/^[a-zA-Z ’'-]+$/.test(q.a))).slice(0,4))qs.push({a,key:sound('words',j)})
+ const usable=poolFor(1),spell=poolFor(3)
+ for(let n=0;n<2;n++){
+ qs[n]=imageQuestion(1,usable[n],usable)
+ qs[4+n]=imageQuestion(2,usable[n+2],usable)
+ qs[8+n]=imageQuestion(3,spell[n],spell)
+ }
  if(qs.length!==12)return notify('Unit chưa đủ câu hỏi.')
  s.quiz={qs,pos:0,answers:Array(12).fill('')};track();render()
 }
 function correct(q,t){return clean(q.a)===clean(t)}
 function test(){
  const z=s.quiz
- if(!z)return `<section class="panel center narrow">${icon('clipboard-check',48)}<h2>Kiểm tra ${label(i)}</h2><p>12 câu · 4 câu nghe, 4 câu đọc và 4 câu viết.<br>Bạn có thể quay lại sửa trước khi chấm điểm.</p>${btn('start','Bắt đầu'+icon('arrow-right'),'primary')}</section>`
- if(z.finished)return `<section class="panel narrow"><div class="center">${icon('award',46)}<h2>${z.score}/12 câu đúng</h2><p>${skills.map((v,k)=>v+' '+z.sections[k]+'/4').join(' · ')}</p>${btn('start',icon('rotate-ccw')+'Làm lại','primary')}</div><h3>Xem lại đáp án</h3>${z.qs.map((q,j)=>`<p class="review ${correct(q,z.answers[j])?'good':'bad'}">${j+1}. ${q.hint?esc(q.hint):btn('play:'+q.key,icon('volume-2'),'link','Nghe lại')}<br>${esc(z.answers[j])} ${correct(q,z.answers[j])?'✓':' → '+esc(q.a)}</p>`).join('')}</section>`
+ if(!z)return `<section class="panel center narrow">${icon('clipboard-check',48)}<h2>Kiểm tra ${label(i)}</h2><p>12 câu · 4 câu nghe, 4 câu đọc và 4 câu viết, có hình minh họa.<br>Bạn có thể quay lại sửa trước khi chấm điểm.</p>${btn('start','Bắt đầu'+icon('arrow-right'),'primary')}</section>`
+ if(z.finished)return `<section class="panel narrow"><div class="center">${icon('award',46)}<h2>${z.score}/12 câu đúng</h2><p>${skills.map((v,k)=>v+' '+z.sections[k]+'/4').join(' · ')}</p>${btn('start',icon('rotate-ccw')+'Làm lại','primary')}</div><h3>Xem lại đáp án</h3>${z.qs.map((q,j)=>`<p class="review ${correct(q,z.answers[j])?'good':'bad'}">${j+1}. ${q.hint?esc(q.hint):(q.img?pic(q.img):'')+btn('play:'+q.key,icon('volume-2'),'link','Nghe lại')}<br>${esc(z.answers[j])} ${correct(q,z.answers[j])?'✓':' → '+esc(q.a)}</p>`).join('')}</section>`
  const j=z.pos,q=z.qs[j]
- return `<section class="panel narrow center"><div class="between"><small>${skills[Math.floor(j/4)]}</small>${j+1}/12</div>${progress(j+1,12)}
- <h2>${j<4?'Bạn nghe thấy từ nào?':j<8?'Điền từ theo bài đọc':'Nghe và viết lại'}</h2>
+ return `<section class="panel narrow center exercise"><div class="between"><small>${skills[Math.floor(j/4)]}</small>${j+1}/12</div>${progress(j+1,12)}
+ ${q.mode?question(q,z.answers[j]):`<h2>${j<4?'Bạn nghe thấy từ nào?':j<8?'Điền từ theo bài đọc':'Nghe và viết lại'}</h2>
  ${q.hint?'<p>'+esc(q.title)+'</p><blockquote>'+esc(q.hint)+'</blockquote>':'<div class="controls">'+playBtn(q.key)+speed()+'</div>'}
- ${q.options?'<div class="choices">'+q.options.map((a,k)=>btn('answer:'+k,esc(a),a===z.answers[j]?'current':'')).join('')+'</div>':input(z.answers[j])}
+ ${q.options?'<div class="choices">'+q.options.map((a,k)=>btn('answer:'+k,esc(a),a===z.answers[j]?'current':'')).join('')+'</div>':input(z.answers[j])}`}
  <div class="between">${j?btn('back','Quay lại','link'):'<span></span>'}${btn('forward',j===11?'Chấm điểm':'Tiếp theo'+icon('arrow-right'),'primary')}</div></section>`
 }
 function forward(){
@@ -165,12 +213,16 @@ function render(){
  const parts=location.hash.slice(1).split('/')
  view=parts[0]||'home';i=Number(parts[1])-1
  if(!['home','library','stats'].includes(view)){
- if(!units[i]||![...tabs.map(t=>t[0]),'write'].includes(view))view='home'
+ if(!units[i]||![...tabs.map(t=>t[0]),'write','practice'].includes(view))view='home'
  else{d=units[i];s=status(i);if(view!=='prompt'){state.last=i;s.page=view;save()}}
  }
  query='';hidden=false
  app.innerHTML=header()+'<main class="wrap">'+(view==='home'?home():view==='library'?library():view==='stats'?report():shell())+'</main>'
  window.scrollTo(0,0)
+ if(view==='words')for(let n=1;n<=2;n++){
+ const key=pictureKey(d.vocabulary[(s.w+n)%d.vocabulary.length])
+ if(key){const pre=new Image();pre.fetchPriority='low';pre.src=picUrl(key)}
+ }
  const el=$('.scroll .current');if(el)el.parentElement.scrollTop=el.offsetTop-50
 }
 function go(v,j=i){
@@ -186,11 +238,12 @@ audio.onerror=()=>{if(active)notify('Không tải được âm thanh. Hãy kiể
 app.oninput=e=>{
  const el=e.target
  if(el.type==='search'){query=el.value.trim().toLowerCase();$('.grid').innerHTML=cards()}
+ if(el.id==='answer'&&view==='practice'){s.drill.answers[s.drill.pos]=el.value;save()}
  if(el.id==='answer'&&view==='test'){s.quiz.answers[s.quiz.pos]=el.value;save()}
  if(el.id==='seek'&&audio.duration)audio.currentTime=el.value*audio.duration/1000
 }
 
-app.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='answer'&&!e.isComposing)$(view==='write'?'[data-act=check]':'[data-act=forward]').click()}
+app.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='answer'&&!e.isComposing)$(view==='write'?'[data-act=check]':view==='practice'?'[data-act=step]':'[data-act=forward]').click()}
 app.onclick=async e=>{
  const el=e.target.closest('button');if(!el)return
  const [a,v]=el.dataset.act.split(':')
@@ -220,11 +273,25 @@ app.onclick=async e=>{
  const good=norm(t)===norm(answer)||(/^\d+$/.test(answer)&&clean(t)===meanings[id(i)][answer])
  $('#feedback').className=good?'good':'bad';$('#feedback').textContent=good?'Chính xác!':'Đáp án: '+answer;track();return
  }
+ if(a==='mode')return +v?(s.drill?.mode===+v&&!s.drill.finished?go('practice'):beginPractice(+v)):go('words')
+ if(a==='step'){
+ const z=s.drill
+ if(!z.answers[z.pos]?.trim())return notify('Hãy trả lời trước khi tiếp tục.')
+ if(z.pos===z.qs.length-1)z.finished=true
+ else z.pos++
+ track();render();return
+ }
  if(a==='start')return generate()
  if(a==='forward')return forward()
- if(a==='back')s.quiz.pos--
- else if(a==='answer'){s.quiz.answers[s.quiz.pos]=s.quiz.qs[s.quiz.pos].options[+v];save();document.querySelectorAll('.choices button').forEach(b=>b.classList.toggle('current',b===el));return}
- else if(a==='known'||a==='done'){
+ const z=view==='practice'?s.drill:s.quiz
+ if(a==='back')z.pos--
+ else if(a==='answer'){z.answers[z.pos]=z.qs[z.pos].options[+v];save();document.querySelectorAll('.choices button').forEach(b=>b.classList.toggle('current',b===el));return}
+ else if(a==='known'||a==='again'){
+ const k=s.words.indexOf(s.w)
+ if(a==='known'&&k<0)s.words.push(s.w)
+ if(a==='again'&&k>=0)s.words.splice(k,1)
+ s.w=(s.w+1)%len
+ }else if(a==='done'){
  const l=book?s.books:s.words,k=l.indexOf(s[pos])
  if(k<0)l.push(s[pos]);else l.splice(k,1)
  }else if(a==='pick')s[pos]=+v
@@ -233,7 +300,6 @@ app.onclick=async e=>{
  track();render()
 }
 try{
- ;[meanings,icons,voice,units]=await Promise.all([get("ui/meanings.json"),get('ui/icons.json'),get('heart/index.json'),Promise.all(themes.map((_,j)=>get('Extracted/'+id(j)+'/data.json')))])
+ ;[ipa,pictures,meanings,icons,voice,units]=await Promise.all([get("ui/ipa.json"),get("ui/pictures.json"),get("ui/meanings.json"),get('ui/icons.json'),get('heart/index.json'),Promise.all(themes.map((_,j)=>get('Extracted/'+id(j)+'/data.json')))])
  window.onhashchange=render;render()
 }catch(e){console.error(e);app.innerHTML='<main>Không mở được bài học. Hãy kiểm tra mạng và <a href="">tải lại</a>.</main>'}
-

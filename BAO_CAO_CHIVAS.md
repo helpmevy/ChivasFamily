@@ -45,3 +45,18 @@ Bảy unit bổ sung mang nhãn partial. Danh sách từ chưa được xác min
 - Thiết kế sử dụng phông Nunito và biểu tượng Lucide lưu cục bộ. Giấy phép kèm trong thư mục ui. Minh họa được tạo riêng cho ứng dụng.
 
 [Hướng dẫn nguồn xuất bản của GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+## Cập nhật học bằng hình ảnh
+
+Tại **Từ vựng**, chọn một trong bốn chế độ.
+
+1. **Thẻ từ** hiển thị ảnh, cách viết và IPA. Chạm loa để nghe giọng Heart. Tự đoán nghĩa trước khi chạm Xem nghĩa. Chọn Đã nhớ hoặc Chưa nhớ để cập nhật tiến độ và sang thẻ tiếp theo.
+2. **Nghe chọn ảnh** phát giọng khi chạm Nghe. Chọn một trong bốn hình.
+3. **Ảnh chọn từ** yêu cầu chọn một trong bốn từ.
+4. **Ảnh viết từ** yêu cầu gõ từ tiếng Anh cho hình đã cho.
+
+Mỗi lượt luyện ảnh có 8 câu và chấm điểm riêng. Có thể xem đáp án, nghe lại và làm lại. Bài kiểm tra unit vẫn có 12 câu, trong đó có 6 câu dùng ảnh ở các lượt mới. Những bài kiểm tra cũ đang làm vẫn giữ đề đã lưu.
+
+Có 839 ảnh WebP, tổng 10,59 MB cho 921 mục từ. 652 ảnh nguồn GrapeSEED được tối ưu và 187 minh họa được tạo bổ sung. Trang chủ không gọi ảnh thẻ. Mở thẻ chỉ tải ảnh hiện tại và tối đa hai ảnh kế tiếp, sau đó dùng bộ nhớ đệm trình duyệt. Các nhóm từ đối chiếu hoặc thẻ có chữ gợi ý được lọc khỏi bộ đề ảnh. Tranh minh họa khái niệm trừu tượng có thể có nhiều cách hiểu. Phiên âm Mỹ được tạo từ CMUdict và bổ sung thủ công, chưa được chuyên gia rà soát từng mục.
+
+Khi thêm từ, cập nhật ui/ipa.json và ui/pictures.json cùng với ui/meanings.json. Đặt ảnh tương ứng trong pictures và thêm mã ảnh vào exclude nếu ảnh lộ đáp án. Chạy python -B -X utf8 tools/check_app.py trước khi phát hành.

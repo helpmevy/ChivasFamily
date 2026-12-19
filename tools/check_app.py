@@ -44,3 +44,22 @@ for n in range(1,21):
 print(f'{words} words, {stories} readings, {len(seen)} unique clips, {sum(f.stat().st_size for f in seen)/1e6:.2f} MB')
 print('Review durations:',short)
 if missing:raise SystemExit(f'{len(missing)} audio references missing, first: {missing[0]}')
+
+pictures=load('ui/pictures.json')
+ipa=load('ui/ipa.json')
+files=set()
+for n in range(1,21):
+    uid=f'U{n:02}'
+    vocab=load(f'Extracted/{uid}/data.json')['vocabulary']
+    usable=set()
+    for word in vocab:
+        assert ipa[word] and '*' not in ipa[word],word
+        key=pictures[uid][word]
+        if key not in pictures['exclude'] and re.fullmatch("[a-zA-Z ’'-]+",word):
+            usable.add(key)
+        files.add(Path('pictures')/(key+'.webp'))
+    assert len(usable)>=8,uid
+for f in files:
+    with f.open('rb') as im:
+        assert im.read(12)[8:]==b'WEBP',f
+print(f'{len(files)} pictures · {sum(f.stat().st_size for f in files)/1e6:.2f} MB')

@@ -145,3 +145,64 @@ article,blockquote{font-size:19px;line-height:1.68}
 @media(max-width:380px){.hero .primary{padding:7px 12px;font-size:14px;gap:7px}}
 @media(min-width:761px) and (max-width:990px){.logo span{display:block}.logo{font-size:20px}.logo img{width:34px}nav button{padding-inline:8px;font-size:14px}.daily{padding-inline:9px;font-size:13px}}
 @media(max-width:350px){.logo{font-size:19px;gap:6px}.daily{font-size:12px;padding:6px 9px}}
+.modes,.memory,.soundWord,.recap{display:flex;align-items:center;gap:10px}
+.modes{margin:0 0 15px;justify-content:center}
+.modes button{color:var(--muted);font-size:15px}
+.modes .selected{background:var(--green);color:white}
+.deck{padding:18px 24px}
+.deck>*+*{margin-top:12px}
+.flash{gap:10px}
+.vpic{display:block;object-fit:contain;margin:auto;width:100%;height:clamp(144px,26vh,240px);pointer-events:none}
+.soundWord{justify-content:center;width:100%;min-width:0}
+.soundWord h2{font-size:clamp(24px,3vw,38px);overflow-wrap:anywhere;min-width:0}
+.soundWord .round{width:48px;height:48px;padding:0}
+.ipa{font:20px/1.4 "Segoe UI",Arial,sans-serif;color:var(--muted)}
+.memory button{flex:1}
+.memory .mastered{background:#16764b}
+.exercise .choices button{padding:8px}
+.exercise .choices .current{box-shadow:inset 0 0 0 2px var(--green)}
+.exercise .choices .vpic{height:clamp(88px,16vh,154px);mix-blend-mode:multiply}
+.recap{text-align:left;border-top:1px solid var(--border);padding-top:12px}
+.recap .vpic,.review .vpic{width:80px;height:64px;margin:0;display:inline-block;vertical-align:middle}
+.recap button{margin-left:auto}
+.deck+.list .scroll{max-height:463px}
+@media(max-width:760px){
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
+.modes button{display:flex;flex-direction:column;line-height:1.2;font-size:12px;padding:5px 2px;gap:4px;min-height:58px}
+.deck{padding:10px 14px}.deck>*+*{margin-top:8px}
+.deck button{min-height:42px;padding-block:6px}
+.flash{gap:5px;display:flex;flex-direction:column}
+.flash .vpic{height:clamp(116px,19vh,190px)}
+.ipa{font-size:17px}.memory button{font-size:15px}
+.exercise .choices{gap:7px}
+.exercise .choices .vpic{height:clamp(78px,13vh,130px)}
+.exercise .controls{justify-content:center}
+.exercise>*+*{margin-top:12px}
+.exercise .choices button{font-size:15px;overflow-wrap:anywhere;min-width:0}
+}
+@media(max-width:760px){
+main:has(.modes),main:has(.exercise){padding-top:10px}
+main:is(:has(.modes),:has(.exercise)) .crumb{display:none}
+main:is(:has(.modes),:has(.exercise)) .title{gap:10px;margin:0 0 10px}
+main:is(:has(.modes),:has(.exercise)) .title h1{font-size:20px}
+main:is(:has(.modes),:has(.exercise)) .title .art{width:44px;height:44px;border-radius:12px}
+main:is(:has(.modes),:has(.exercise)) .title div span{font-size:12px}
+main:is(:has(.modes),:has(.exercise)) .tabs{margin-bottom:8px;padding:3px}
+main:is(:has(.modes),:has(.exercise)) .note{margin-bottom:6px;font-size:12px}
+.modes{margin-bottom:8px}
+.modes button{min-height:52px;padding-block:3px}
+.exercise .choices .vpic{height:clamp(65px,11vh,118px)}
+.exercise .choices button{padding:5px}
+.exercise .between{min-height:24px}
+.exercise .bar{margin-top:6px}
+.exercise .controls{margin-top:8px}
+.exercise .controls button{min-height:40px;padding-block:6px}
+.exercise h2{font-size:19px}
+.exercise .vpic{height:clamp(90px,19vh,185px)}
+}
+@media(max-height:745px) and (max-width:760px){
+main:is(:has(.modes),:has(.exercise)) .title{display:none}
+.modes button svg{display:none}
+.modes button{min-height:40px}
+.flash .vpic{height:110px}
+}
