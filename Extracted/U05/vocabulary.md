@@ -1,0 +1,47 @@
+# U05 · Vocabulary · PDF 60
+
+- apple
+- banana
+- beans
+- beet
+- behind
+- broccoli
+- cabbage
+- car
+- cherries
+- chestnut
+- corn
+- cucumber
+- cut
+- day/night
+- fall
+- flower
+- fox
+- fruit
+- grapes
+- grow (grew)
+- hang
+- jump rope
+- kiwi
+- lemon
+- lettuce
+- melon
+- mud
+- numbers
+- onion
+- orange
+- peach
+- pear
+- piano
+- pie
+- pineapple
+- potato
+- pumpkin
+- round
+- smile
+- strawberry
+- tomato
+- vegetables
+- wait
+- watermelon
+- wave

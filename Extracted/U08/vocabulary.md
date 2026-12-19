@@ -1,0 +1,58 @@
+# U08 · Vocabulary · PDF 65
+
+- airplane
+- boat
+- burn
+- bus
+- bus driver
+- chimpanzee
+- doctor
+- drive
+- English
+- envelope
+- fire
+- fire truck
+- firefighter
+- high/low
+- ladder
+- letter
+- mail
+- mail carrier
+- big/bigger/biggest
+- fast/faster/fastest
+- high/higher/highest
+- long/longer/longest
+- loud/louder/loudest
+- low/lower/lowest
+- slow/slower/slowest
+- small/smaller/smallest
+- tall/taller/tallest
+- top/middle/bottom
+- mailbox
+- nurse
+- people
+- police officer
+- race
+- sick/well
+- street
+- strong/weak
+- tires
+- towel
+- town
+- tractor
+- train
+- tricycle
+- truck
+- whistle
+- wipers
+- write
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20

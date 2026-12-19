@@ -1,0 +1,52 @@
+# U09 · Vocabulary · PDF 66
+
+- afraid
+- angry/mad
+- bathtub
+- bedroom
+- bowl
+- broom
+- bump (n)
+- bump (v)
+- call
+- chopsticks
+- cook
+- corner
+- cup
+- daddy/mommy
+- drop
+- end
+- fence
+- fork
+- gate
+- glass
+- handle
+- kitchen
+- knife
+- lamp
+- living room
+- log
+- man/woman
+- mug
+- old/older
+- oven
+- picture
+- plate
+- pour
+- room
+- rooster
+- rug
+- short/shorter/shortest
+- sink
+- smelly
+- sofa
+- spoon
+- stairs
+- sweep
+- teapot
+- telephone (phone)
+- television (TV)
+- upstairs/downstairs
+- vase
+- washing machine
+- yard

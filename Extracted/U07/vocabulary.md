@@ -1,0 +1,45 @@
+# U07 · Vocabulary · PDF 65
+
+- balloons
+- bend
+- birthday
+- blow
+- bounce
+- bright
+- candles
+- cloud/cloudy
+- children
+- coat
+- dark/light
+- first/next/last
+- good/better/best
+- hot/cold
+- jacket
+- lamb
+- moon
+- noon/evening
+- party
+- pool
+- presents
+- puppet
+- puzzle
+- rain/rainy
+- rainbow
+- ribbon
+- same/different
+- shiver
+- sick
+- sled
+- snow/snowy
+- snowball
+- snowman
+- stars
+- sun/sunny
+- teddy bear
+- throw/threw
+- warm/cool
+- weather
+- wet/dry
+- wind/windy
+- with/without
+- yo-yo

@@ -1,0 +1,49 @@
+# U02 · Vocabulary · PDF 60
+
+- bed
+- boot
+- brush
+- button
+- cap
+- circle/line (kids)
+- comb (n)
+- comb (v)
+- doll
+- dress
+- eat
+- fish
+- food
+- glasses
+- hat
+- in/out
+- march
+- open/close/shut
+- pajamas
+- pants
+- pat
+- pocket
+- point
+- rub
+- shirt
+- shoes
+- short/long
+- shorts
+- skip
+- skirt
+- sky
+- socks
+- stomp
+- string
+- sweater
+- sweatshirt
+- swim
+- toothbrush
+- toothpaste
+- touch
+- toys
+- umbrella
+- underwear
+- wash
+- wiggle
+- worm
+- zipper

@@ -1,0 +1,30 @@
+# U14 · Vocabulary · PDF 62
+
+- birdhouse
+- calf
+- cricket
+- dirt
+- doghouse
+- drinking fountain
+- farmyard
+- feather
+- hay
+- helper
+- kitten
+- mosquito
+- moth
+- net
+- peacock
+- pets
+- pole
+- puppy
+- rat
+- scared
+- scary
+- skunk
+- snail
+- swan
+- wagon
+- wheel
+- win
+- wing

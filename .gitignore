@@ -1,0 +1,10 @@
+/Teacher Manuals/
+__pycache__/
+*.pyc
+/tools/*.png
+/tools/*.jpg
+/tools/.venv/
+/tools/models/
+*.onnx
+voices-v1.0.bin
+*.part
