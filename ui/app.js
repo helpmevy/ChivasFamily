@@ -103,7 +103,7 @@ function words(){
  const w=s.w,known=s.words.includes(w),a=d.vocabulary[w]
  return modeBar(0)+`<div class="columns"><section class="panel center deck"><div class="between"><small>Thẻ ${w+1} / ${d.vocabulary.length}</small>${speed()}</div>
  <div class="flash">${pic(pictureKey(a),a)}
- <div class="soundWord"><h2 lang="en">${esc(a)}</h2>${btn('play:'+sound('words',w),icon('volume-2',24),'round','Nghe từ')}</div>
+ <div class="soundWord"><h2 lang="en">${esc(a).replaceAll('/','/<wbr>')}</h2>${btn('play:'+sound('words',w),icon('volume-2',24),'round','Nghe từ')}</div>
  ${ipa[a]?'<div class="ipa">/'+esc(ipa[a])+'/</div>':''}
  ${meanings[id(i)]?.[a]?btn('meaning','Xem nghĩa','meaning'):''}</div>
  <div class="memory">${btn('again','Chưa nhớ','secondary')}${btn('known',icon('check')+('Đã nhớ'),known?'primary mastered':'primary')}</div>
@@ -156,7 +156,8 @@ function promptView(){
  <textarea id="prompt" aria-label="Prompt toàn unit" readonly>${esc(unitPrompt())}</textarea></section>`
 }
 const shuffle=a=>{const b=[...a];for(let j=b.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[b[j],b[k]]=[b[k],b[j]]}return b}
-const clean=t=>t.trim().replace(/[’‘]/g,"'").replace(/\s+/g,' ').toLowerCase()
+const clean=t=>t.replace(/[’‘]/g,"'").replace(/[\s-]+/g,' ').trim().toLowerCase()
+const bare=t=>t.replace(/ \((n|v)\)$/,'')
 const input=t=>`<input id="answer" placeholder="Gõ đáp án tiếng Anh…" aria-label="Đáp án" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(t)}">`
 function write(){
  return `<section class="panel center narrow"><small>Chính tả · ${s.w+1}/${d.vocabulary.length}</small><h2>Nghe và viết lại</h2><p>Nếu nghe nhiều từ, hãy tách bằng dấu phẩy.</p><div class="controls">${playBtn(sound('words',s.w))}${speed()}</div>
@@ -164,25 +165,31 @@ function write(){
 }
 const skills=['Nghe','Đọc','Viết']
 function generate(){
- const pool=shuffle(d.vocabulary.map((a,j)=>({a,j})))
- const qs=pool.slice(0,4).map(({a,j})=>({a,key:sound('words',j),options:shuffle([a,...shuffle(d.vocabulary.filter(t=>t!==a)).slice(0,3)])}))
- for(const r of shuffle(d.readings).slice(0,4)){
- const lines=r.lines.join(' ').split(/(?<=[.!?])\s+/).filter(t=>t.length>13)
+ const pool=shuffle(d.vocabulary.map((a,j)=>({a,j}))),usable=poolFor(1),spell=poolFor(3),used=new Set(),reading=[]
+ const take=(list,n)=>{
+ const got=[]
+ for(const q of list)if(got.length<n&&!used.has(bare(q.a))){used.add(bare(q.a));got.push(q)}
+ return got
+ }
+ for(const r of shuffle(d.readings)){
+ if(reading.length===2)break
+ const lines=r.lines.join(' ').replace(/([.!?])\s+/g,'$1\t').split('\t').filter(t=>t.length>13)
  const text=shuffle(lines)[0]||r.lines.join(' ')
- const matches=[...text.matchAll(/\b[a-zA-Z]{3,}\b/g)]
- const m=shuffle(matches.filter(k=>k.index>0))[0]||matches[0]||text.match(/[a-z]+/i)
+ const matches=[...text.matchAll(/[a-zA-Z]+(?:[’'-][a-zA-Z]+)*/g)].filter(k=>/^[a-zA-Z]{3,}$/.test(k[0]))
+ const m=shuffle(matches.filter(k=>k.index>0))[0]||matches[0]
  if(!m)continue
  const a=m[0],hint=text.slice(0,m.index)+' _____ '+text.slice(m.index+a.length)
  const other=shuffle([...new Set(d.vocabulary.filter(t=>/^[a-z]+$/i.test(t)&&clean(t)!==clean(a)))])
- qs.push({a,hint,title:r.title,options:shuffle([a,...other.slice(0,3)])})
+ reading.push({a,hint,title:r.title,options:shuffle([a,...other.slice(0,3)])})
  }
- for(const {a,j} of shuffle(pool.slice(4).filter(q=>/^[a-zA-Z ’'-]+$/.test(q.a))).slice(0,4))qs.push({a,key:sound('words',j)})
- const usable=poolFor(1),spell=poolFor(3)
- for(let n=0;n<2;n++){
- qs[n]=imageQuestion(1,usable[n],usable)
- qs[4+n]=imageQuestion(2,usable[n+2],usable)
- qs[8+n]=imageQuestion(3,spell[n],spell)
- }
+ const qs=[
+ ...take(usable,2).map(q=>imageQuestion(1,q,usable)),
+ ...take(pool,2).map(({a,j})=>({a,key:sound('words',j),options:shuffle([a,...shuffle(d.vocabulary.filter(t=>bare(t)!==bare(a))).slice(0,3)])})),
+ ...take(usable,2).map(q=>imageQuestion(2,q,usable)),
+ ...reading,
+ ...take(spell,2).map(q=>imageQuestion(3,q,spell)),
+ ...take(pool.filter(q=>/^[a-zA-Z ’'-]+$/.test(q.a)),2).map(({a,j})=>({a,key:sound('words',j)}))
+ ]
  if(qs.length!==12)return notify('Unit chưa đủ câu hỏi.')
  s.quiz={qs,pos:0,answers:Array(12).fill('')};track();render()
 }
@@ -254,7 +261,11 @@ app.onclick=async e=>{
  if(a==='play'){
  if(!v||v==='undefined')return notify('Mục này đang chờ tạo âm thanh.')
  if(active===v&&!audio.paused){audio.pause();return}
- if(active!==v||audio.error){active=v;audio.src=root+'heart/'+v+'.mp3'}
+ if(active!==v||audio.error){
+ const from=($('#seek')?.value||0)/1000
+ audio.onloadedmetadata=()=>{if(from&&from<1)audio.currentTime=from*audio.duration}
+ active=v;audio.src=root+'heart/'+v+'.mp3'
+ }
  audio.playbackRate=rate
  try{await audio.play();track()}catch(err){if(err.name!=='AbortError')notify('Chưa phát được âm thanh. Hãy thử lại.')}return
  }
@@ -269,8 +280,8 @@ app.onclick=async e=>{
  if(a==='check'){
  const t=$('#answer').value
  if(!t.trim())return notify('Hãy gõ từ bạn nghe được.')
- const answer=d.vocabulary[s.w],norm=x=>clean(x).replace(/\s*\((v|n|kids|lines)\)/g,'').replace(/[(),/]+/g,' ').replace(/\s+/g,' ').trim()
- const good=norm(t)===norm(answer)||(/^\d+$/.test(answer)&&clean(t)===meanings[id(i)][answer])
+ const answer=d.vocabulary[s.w],norm=x=>clean(x.replace(/\(s\)/g,'s').replace(/[(),/]+/g,' '))
+ const good=[answer,answer.replace(/\s*\((v|n|kids|lines|s)\)/g,'')].some(x=>norm(x)===norm(t))||(/^\d+$/.test(answer)&&clean(t)===clean(meanings[id(i)][answer]))
  $('#feedback').className=good?'good':'bad';$('#feedback').textContent=good?'Chính xác!':'Đáp án: '+answer;track();return
  }
  if(a==='mode')return +v?(s.drill?.mode===+v&&!s.drill.finished?go('practice'):beginPractice(+v)):go('words')
