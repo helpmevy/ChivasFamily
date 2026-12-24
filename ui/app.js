@@ -2,11 +2,11 @@ const $=q=>document.querySelector(q), app=$('#app'), audio=$('#audio')
 const themes=['Animal Friends','Rainy Days','Playtime','On the Farm','Fresh Fruit','Sweet Treats','My Toys','Feeling Good','At Home','Sun & Sky','By the Sea','Getting Dressed','My School','Farm Life','In the Garden','At the Table','The Weather','Around Town','With Love','Summer Days']
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const id=i=>'U'+String(i+1).padStart(2,'0'), label=i=>'Unit '+id(i).slice(1)
-const get=async path=>{const res=await fetch(root+path+stamp);if(!res.ok)throw Error(path);return res.json()}
-let ipa,pictures,meanings,icons,units,voice,state={},timer,active='',view,i,d,s,rate=1,hidden=false,query=''
-try{state=JSON.parse(localStorage.getItem('chivasEnglish1'))||{}}catch{}
+const get=async path=>{const res=await fetch(root+path,{cache:'no-cache'});if(!res.ok)throw Error(path);return res.json()}
+let ipa,pictures,meanings,icons,units,voice,state={},timer,active='',route,view,i,d,s,rate=1,hidden=false,query='',saved
+try{saved=localStorage.getItem('chivasEnglish1');state=JSON.parse(saved)||{}}catch{}
 function notify(t){$('#toast').textContent=t;$('#toast').className='show';clearTimeout(timer);timer=setTimeout(()=>$('#toast').className='',3200)}
-function save(){try{localStorage.setItem('chivasEnglish1',JSON.stringify(state))}catch{notify('Thiết bị không cho phép lưu tiến độ.')}}
+function save(){try{const t=JSON.stringify(state);localStorage.setItem('chivasEnglish1',t);saved=t}catch{notify('Thiết bị không cho phép lưu tiến độ.')}}
 const icon=(name,n=21)=>`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">${icons[name]}</svg>`
 const btn=(action,text,cls='',title='')=>`<button type="button" data-act="${action}" class="${cls}" ${title?'aria-label="'+title+'"':''}>${text}</button>`
 const art=j=>`<span class="art c${j%6}"><i style="background-position:${(j%4)*100/3}% ${Math.floor(j/4)*25}%"></i></span>`
@@ -18,7 +18,7 @@ function stats(j){
 }
 const tabs=[['words','volume-2','Từ vựng'],['read','book-open','Bài đọc'],['test','clipboard-check','Kiểm tra'],['prompt','mic','Prompt AI']]
 function header(){
- return `<header><div class="wrap"><a class="logo" href="#home"><img src="${root}ui/chivas-192.png" width="42" alt="">Chivas<span>English</span></a><nav>${[['home','house','Trang chủ'],['library','book-open','Thư viện'],['stats','chart-no-axes-column','Tiến độ']].map(([v,n,t])=>btn(v,icon(n)+t,view==v?'selected':'')).join('')}</nav><div class="daily" title="Số ngày đã học">${icon('flame')} ${(state.days||[]).length} ngày</div></div></header>`
+ return `<header><div class="wrap"><a class="logo" href="#home"><img src="${root}ui/grape-logo.webp" width="40" height="40" alt="">Chivas<span>English</span></a><nav>${[['home','house','Trang chủ'],['library','book-open','Thư viện'],['stats','chart-no-axes-column','Tiến độ']].map(([v,n,t])=>btn(v,icon(n)+t,view==v?'selected':'')).join('')}</nav><div class="daily" title="Số ngày đã học">${icon('flame',18)}<b></b></div></div></header>`
 }
 function track(){
  const day=new Date().toLocaleDateString('sv-SE')
@@ -33,7 +33,7 @@ function cards(){
 }
 function home(){
  const j=state.last||0,a=status(j),u=units[j],p=stats(j)
- return `<section class="hero"><div><small><i></i> ${state.last==null?'Khám phá':'Tiếp tục học'} &nbsp; / &nbsp; ${label(j)}</small><h1>${themes[j]}</h1>
+ return `<section class="hero"><img src="${root}ui/grape-hero.webp" width="403" height="560" alt=""><div><small>${state.last==null?'Khám phá':'Tiếp tục học'} · ${label(j)}</small><h1>${themes[j]}</h1>
  <p>${icon('audio-lines')} ${u.vocabulary.length} mục từ <em></em>${icon('book-open')} ${u.readings.length} bài đọc</p>
  ${btn('resume', (state.last==null?'Bắt đầu học':'Học tiếp')+icon('arrow-right'),'primary')}</div></section>
  <div class="heading"><h2>Luyện tập nhanh</h2><span>${label(j)}</span></div>
@@ -63,7 +63,7 @@ const modes=['Thẻ từ','Nghe chọn ảnh','Ảnh chọn từ','Ảnh viết 
 const modeIcons=['book-open','headphones','circle-check','pen-line']
 const pictureKey=w=>pictures[id(i)][w]
 const picUrl=k=>root+'pictures/'+k+'.webp?v=1'
-const pic=(k,alt='')=>`<img class="vpic" src="${picUrl(k)}" alt="${esc(alt)}" decoding="async">`
+const pic=(k,alt='',decoding='async')=>`<img class="vpic" src="${picUrl(k)}" alt="${esc(alt)}" decoding="${decoding}">`
 function modeBar(v){
  return '<div class="modes">'+modes.map((name,j)=>btn('mode:'+j,icon(modeIcons[j],18)+name,v===j?'selected':'')).join('')+'</div>'
 }
@@ -102,7 +102,7 @@ function practice(){
 function words(){
  const w=s.w,known=s.words.includes(w),a=d.vocabulary[w]
  return modeBar(0)+`<div class="columns"><section class="panel center deck"><div class="between"><small>Thẻ ${w+1} / ${d.vocabulary.length}</small>${speed()}</div>
- <div class="flash">${pic(pictureKey(a),a)}
+ <div class="flash">${pic(pictureKey(a),a,'sync')}
  <div class="soundWord"><h2 lang="en">${esc(a).replaceAll('/','/<wbr>')}</h2>${btn('play:'+sound('words',w),icon('volume-2',24),'round','Nghe từ')}</div>
  ${ipa[a]?'<div class="ipa">/'+esc(ipa[a])+'/</div>':''}
  ${meanings[id(i)]?.[a]?btn('meaning','Xem nghĩa','meaning'):''}</div>
@@ -213,10 +213,10 @@ function forward(){
  z.sections=skills.map((_,k)=>z.qs.slice(k*4,k*4+4).filter((q,j)=>correct(q,z.answers[k*4+j])).length)
  z.score=z.sections.reduce((a,b)=>a+b);s.scores.push(z.score);z.finished=true
  }
- track();render()
+ track();render(!z.finished)
 }
-function render(){
- audio.pause();active='';audio.removeAttribute('src');audio.load()
+function render(keep){
+ if(active){audio.pause();active='';audio.removeAttribute('src');audio.load()}
  const parts=location.hash.slice(1).split('/')
  view=parts[0]||'home';i=Number(parts[1])-1
  if(!['home','library','stats'].includes(view)){
@@ -224,8 +224,14 @@ function render(){
  else{d=units[i];s=status(i);if(view!=='prompt'){state.last=i;s.page=view;save()}}
  }
  query='';hidden=false
- app.innerHTML=header()+'<main class="wrap">'+(view==='home'?home():view==='library'?library():view==='stats'?report():shell())+'</main>'
- window.scrollTo(0,0)
+ if(!$('header'))app.innerHTML=header()+'<main class="wrap"></main>'
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected',b.dataset.act===view))
+ $('.daily b').textContent=(state.days||[]).length+' ngày'
+ const main=$('main'),fresh=route!==view+i
+ route=view+i
+ main.innerHTML=view==='home'?home():view==='library'?library():view==='stats'?report():shell()
+ if(fresh||!keep)window.scrollTo(0,0)
+ if(fresh&&!matchMedia('(prefers-reduced-motion:reduce)').matches)main.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})
  if(view==='words')for(let n=1;n<=2;n++){
  const key=pictureKey(d.vocabulary[(s.w+n)%d.vocabulary.length])
  if(key){const pre=new Image();pre.fetchPriority='low';pre.src=picUrl(key)}
@@ -290,7 +296,7 @@ app.onclick=async e=>{
  if(!z.answers[z.pos]?.trim())return notify('Hãy trả lời trước khi tiếp tục.')
  if(z.pos===z.qs.length-1)z.finished=true
  else z.pos++
- track();render();return
+ track();render(!z.finished);return
  }
  if(a==='start')return generate()
  if(a==='forward')return forward()
@@ -308,9 +314,15 @@ app.onclick=async e=>{
  }else if(a==='pick')s[pos]=+v
  else if(['next','prev','skip'].includes(a))s[pos]=(s[pos]+(a==='prev'?-1:1)+len)%len
  else return go(a)
- track();render()
+ track();render(['known','again','done','back','skip'].includes(a)||!book&&['next','prev'].includes(a))
 }
 try{
  ;[ipa,pictures,meanings,icons,voice,units]=await Promise.all([get("ui/ipa.json"),get("ui/pictures.json"),get("ui/meanings.json"),get('ui/icons.json'),get('heart/index.json'),Promise.all(themes.map((_,j)=>get('Extracted/'+id(j)+'/data.json')))])
- window.onhashchange=render;render()
+ window.onhashchange=()=>render();render()
+ navigator.storage?.persist?.().catch(()=>{})
+ // another tab may have studied meanwhile: take its progress instead of overwriting it
+ document.onvisibilitychange=()=>{
+ if(document.hidden)return
+ try{const t=localStorage.getItem('chivasEnglish1');if(t&&t!==saved){state=JSON.parse(t);saved=t;render(true)}}catch{}
+ }
 }catch(e){console.error(e);app.innerHTML='<main>Không mở được bài học. Hãy kiểm tra mạng và <a href="">tải lại</a>.</main>'}

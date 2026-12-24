@@ -5,8 +5,8 @@
 ## Truy cập
 
 1. Tại kho Webapp-English, dùng **Push origin** của GitHub Desktop hoặc chạy `git push origin main`. Không cần tạo website mới. Kiểm tra mục Actions để biết khi nào GitHub Pages triển khai thành công.
-2. Mở [Chivas English](https://helpmevy.github.io/ChivasFamily/) hoặc [đường dẫn /grape/ cũ](https://helpmevy.github.io/ChivasFamily/grape/). Dấu hiệu nhận biết bản mới là tên Chivas English và hình cáo đeo tai nghe.
-3. Trên điện thoại, đóng hẳn app rồi mở lại khi bản mới đã lên. Nếu còn thấy bản cũ, tải lại trang trong trình duyệt. Nếu tên hoặc biểu tượng vẫn cũ, thêm lại lối tắt từ Safari trên iPhone hoặc Chrome trên Android. Đừng xóa dữ liệu trang nếu muốn giữ tiến độ. Bản cài mới có thể dùng vùng lưu trữ riêng.
+2. Mở [Chivas English](https://helpmevy.github.io/ChivasFamily/) hoặc [đường dẫn /grape/ cũ](https://helpmevy.github.io/ChivasFamily/grape/). Dấu hiệu nhận biết bản mới là hình chùm nho tím và giao diện kính màu oải hương.
+3. Trên điện thoại, đóng hẳn app rồi mở lại khi bản mới đã lên. Nếu còn thấy bản cũ, tải lại trang trong trình duyệt. Nội dung và giao diện tự cập nhật, riêng biểu tượng ngoài màn hình chính có thể đổi chậm hơn. Trên Android, Chrome tự đổi biểu tượng, có thể mất một vài ngày. **Trên iPhone, không xóa biểu tượng cũ để thêm lại**: app trên màn hình chính có vùng lưu trữ riêng, xóa đi là mất tiến độ. Đừng xóa dữ liệu trang.
 4. Để xem thử trước khi push, mở PowerShell trong thư mục dự án, chạy `python -m http.server 8080 --bind 127.0.0.1` rồi vào [bản xem thử trên máy](http://127.0.0.1:8080/). Dùng Ctrl+C để dừng. Không mở bằng cách nhấp đúp index.html vì ứng dụng đọc JSON qua HTTP.
 
 ## Học một unit
@@ -32,12 +32,15 @@ Bảy unit bổ sung mang nhãn partial. Danh sách từ chưa được xác min
 ## Kiểm thử
 
 - Đã đối chiếu chỉ mục nội dung, nghĩa của từng thẻ, hai manifest và toàn bộ đường dẫn âm thanh bằng `python -B tools/check_app.py`. Đã giải mã toàn bộ MP3 và so thời lượng với độ dài văn bản.
-- Đã thử bằng Edge trên Windows với cửa sổ mô phỏng điện thoại và máy tính. Kiểm tra mở 20 unit, tạo đề, copy toàn bộ prompt, giữ câu trả lời sau khi tải lại, chấm 11/12, làm lại, tìm kiếm, phát giọng ở Unit 1 và Unit 20. Không kiểm thử trực tiếp trên iPhone hay Android thật.
+- Đã thử bằng Edge trên Windows với cửa sổ mô phỏng điện thoại và máy tính. Kiểm tra mở 20 unit, tạo đề, copy toàn bộ prompt, giữ câu trả lời sau khi tải lại, chấm 11/12, làm lại, tìm kiếm, phát giọng ở Unit 1 và Unit 20. Ngày 24/12/2026 đã thử thêm trên Fire HD 10 thật qua cáp USB: bố cục màn hình ngang, bài kiểm tra, âm thanh và tốc độ cuộn. Chưa thử trên iPhone hay điện thoại Android thật.
 - Cả hai URL công khai trả HTTP 200 cho bản cũ khi kiểm tra. Bản mới chỉ được triển khai sau khi push. Thời điểm cập nhật phụ thuộc GitHub Pages và bộ nhớ đệm của thiết bị.
 
 ## Bảo trì
 
 - Chỉnh giao diện tại `ui/app.js`, `ui/style.css`. Hai tệp `index.html` và `grape/index.html` dùng chung tài nguyên. Giữ hai tệp giống nhau khi sửa trang khởi động.
+- Tiến độ nằm trong localStorage, khóa `chivasEnglish1`, và gắn với địa chỉ trang. Không đổi khóa, địa chỉ GitHub Pages, hay `id`, `start_url`, `scope` trong manifest.
+- Hiệu ứng kính vẽ bằng gradient. Chỉ thanh trên cùng và thanh điều hướng của điện thoại dùng `backdrop-filter`, để cuộn mượt trên Fire. Không thêm blur vào thẻ hoặc danh sách.
+- Biểu tượng là `ui/grape-*.png`, ảnh trang chủ là `ui/grape-hero.webp`, hình 20 unit là `ui/units.webp`. Khi thay biểu tượng, đặt tên tệp mới để thiết bị tải lại. Các tệp `chivas-*.png`, `meadow.webp`, `topics.webp` thuộc bản cũ và không còn được dùng.
 - Dữ liệu chính là `Extracted/Uxx/data.json` cho 20 unit hiện tại. Bổ sung nghĩa trong `ui/meanings.json` và cập nhật Markdown nếu sửa dữ liệu. Giữ thứ tự cũ khi có thể vì tiến độ đang lưu theo vị trí. Nếu thêm unit thứ 21, cập nhật danh sách chủ đề, hình minh họa và số unit trong công cụ tạo giọng, kiểm tra và bản hook cục bộ.
 - Riêng tại repo trên máy hiện tại, hook `.git/hooks/pre-commit` chạy khi có thay đổi data.json đã stage. Nó đọc dữ liệu được stage, tạo MP3 còn thiếu, thêm MP3 và heart/index.json vào commit. Hook cần Python và bộ giọng trong `%LOCALAPPDATA%\ChivasEnglish\voice`. Nếu công cụ commit bỏ qua Git hooks, chạy `python -B tools/heart.py` và thêm thư mục heart vào commit. Có thể tắt tự động bằng cách đổi tên pre-commit. Hook không được sao chép khi clone repo.
 - Trên máy mới, cài kokoro-onnx 0.6.1 và lameenc 1.9.0. Tải kokoro-v1.0.int8.onnx và voices-v1.0.bin từ [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0), đặt biến KOKORO_DIR trỏ tới thư mục chứa hai tệp. Chạy tools/heart.py từ gốc dự án. Chỉ cần thực hiện nếu thay đổi nội dung phát âm.
