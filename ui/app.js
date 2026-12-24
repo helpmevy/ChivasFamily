@@ -300,7 +300,7 @@ app.onclick=async e=>{
  }
  if(a==='start')return generate()
  if(a==='forward')return forward()
- const z=view==='practice'?s.drill:s.quiz
+ const z=view==='practice'?s?.drill:s?.quiz
  if(a==='back')z.pos--
  else if(a==='answer'){z.answers[z.pos]=z.qs[z.pos].options[+v];save();document.querySelectorAll('.choices button').forEach(b=>b.classList.toggle('current',b===el));return}
  else if(a==='known'||a==='again'){
