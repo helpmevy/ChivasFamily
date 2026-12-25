@@ -33,17 +33,25 @@
 | Unit 12, 15–20 | 265 | 70 |
 | Tổng | 921 | 220 |
 
-Một số từ trùng giữa các unit dùng chung MP3. 1.049 tệp Kokoro af_heart đang dùng, 48 kbps mono, tổng 65,87 MB, khoảng 183 phút. Trình duyệt chỉ tải MP3 được chọn và vài mục kế tiếp, không tải mô hình. App mở được khi không có mạng. Bài, từ và ảnh đã mở một lần thì dùng lại được ngay, phần chưa mở cần Internet. Không dùng video hoặc giọng mặc định của điện thoại.
+Một số từ trùng giữa các unit dùng chung MP3. 1.049 tệp Kokoro af_heart đang dùng, 48 kbps mono, tổng 65,54 MB, khoảng 182 phút. Trình duyệt chỉ tải MP3 được chọn và vài mục kế tiếp, không tải mô hình. App mở được khi không có mạng. Bài, từ và ảnh đã mở một lần thì dùng lại được ngay, phần chưa mở cần Internet. Không dùng video hoặc giọng mặc định của điện thoại.
 
 Từ 25/12/2026, 220 bài đọc được đọc từng câu: nghỉ 0,6 giây sau mỗi câu, 0,9 giây ở cuối mỗi trang sách, nghỉ ngắn ở dấu phẩy, trung bình khoảng 150 từ một phút. Dòng xuống hàng giữa cụm từ vì hết trang in thì đọc liền, dòng thơ trọn ý mới nghỉ. Tệp của cách đọc cũ vẫn để trong thư mục heart để máy đang mở bản cũ không bị mất tiếng, có thể xóa ở lần cập nhật sau.
 
-Cùng ngày đã sửa chữ ở 12 bài. Năm bài bị PDF in lặp dòng, đã đối chiếu lại với sách: Green (U04), The Kitchen và My Lamp (U09), The Zoo (U11), Inside My School (U13). Bảy bài có lỗi chép tự động: Button, Zip, Snap, and Tie! (U12), Making a Garden (U16), The Firefly (U17), Camping in the Snow (U18), The Loveliest Stink và In the City (U19), Helping a Neighbor (U20). Chữ "Those" ở Camping in the Snow và "Something" ở The Loveliest Stink được điền theo ngữ cảnh, chưa đối chiếu với bản gốc.
+Cùng ngày đã sửa chữ ở 12 bài. Năm bài bị PDF in lặp dòng, đã đối chiếu lại với sách: Green (U04), The Kitchen và My Lamp (U09), The Zoo (U11), Inside My School (U13). Bảy bài có lỗi chép tự động: Button, Zip, Snap, and Tie! (U12), Making a Garden (U16), The Firefly (U17), Camping in the Snow (U18), The Loveliest Stink và In the City (U19), Helping a Neighbor (U20).
 
-Bảy unit bổ sung mang nhãn partial. Danh sách từ chưa được xác minh đầy đủ và còn thiếu Basic Reader. Trong 70 bài bổ sung có 52 bản chép âm thanh tự động cần rà soát. Các nguồn được ghi trong dữ liệu từng unit. Nghĩa tiếng Việt và tên chủ đề tiếng Anh là phần biên soạn thêm. Việc tạo đủ MP3 không xác nhận từng câu trong bản chép hay cách đọc mọi từ đều chính xác.
+Sau đó đã rà lại toàn bộ 52 bài trước đây chép tự động từ âm thanh ở U12 và U15–U20, dựa trên bộ video và MP3 gốc của GrapeSEED:
+
+- 26 bài ở U12, U18, U19, U20 nay theo đúng phụ đề in trong video chính thức, đã đọc lại bằng nhận dạng chữ để so từng từ. Riêng Thanks! (U12) có chữ in trong hình nên so bằng mắt. Nhãn nguồn là Phụ đề video. Chữ "Those" ở Camping in the Snow và "Something" ở The Loveliest Stink khớp với phụ đề.
+- 26 bài còn lại không có video cùng lời: Millie’s Ring Thing và Yesterday, Today, and Tomorrow (U12) cùng 24 bài ở U15, U16, U17. Đã sửa từ sai nghĩa, tách lời thoại, thêm ngoặc kép và viết hoa tên riêng. Chỗ nghi ngờ được đối chiếu bằng bộ nhận dạng giọng nói của Windows trên bản ghi gốc. Nhãn nguồn là Bản chép từ âm thanh, đã rà soát. Vài chữ hoặc dấu câu vẫn có thể khác sách, nhất là câu chuyện dài.
+- Các từ sửa theo nghĩa vì bản ghi có nhạc, nghe không chắc: "wash and dry him", "These are some other friends", "Its name is Mac" (U16), "But chew it carefully" (U17), "the hay in Grandfather’s wagon", "Caw, caw!" (U15).
+- Are You Happy? (U12) được thêm câu "When are you glad?" còn thiếu.
+
+Bảy unit bổ sung mang nhãn partial. Danh sách từ chưa được xác minh đầy đủ và còn thiếu Basic Reader. Trong 70 bài bổ sung, 26 bài là bản chép từ âm thanh đã rà soát nhưng chưa có sách hay phụ đề để đối chiếu. Các nguồn được ghi trong dữ liệu từng unit. Nghĩa tiếng Việt và tên chủ đề tiếng Anh là phần biên soạn thêm. Việc tạo đủ MP3 không xác nhận từng câu trong bản chép hay cách đọc mọi từ đều chính xác.
 
 ## Kiểm thử
 
-- Đã đối chiếu chỉ mục nội dung, nghĩa của từng thẻ, hai manifest, số phiên bản và toàn bộ đường dẫn âm thanh bằng `python -B -X utf8 tools/check_app.py`. Đã giải mã và đo cả 220 bài đọc mới: quãng nghỉ sau từng câu, tốc độ, độ to.
+- Đã đối chiếu chỉ mục nội dung, nghĩa của từng thẻ, hai manifest, số phiên bản và toàn bộ đường dẫn âm thanh bằng `python -B -X utf8 tools/check_app.py`. Đã giải mã và đo cả 220 bài đọc mới: quãng nghỉ sau từng câu, tốc độ, độ to. Sau lần rà chữ, 54 bài được đọc lại và đo lại: 47 bài đổi chữ hoặc dấu câu, 7 bài cũ bị nghỉ sai sau "Mr.", "Mrs.".
+- Câu hỏi "Điền từ theo bài đọc" nay cắt câu đúng ở lời thoại và tên có "Mr.", "Mrs.". Đã chạy hết thẻ từ, bài đọc, luyện tập và bài kiểm tra của 20 unit trên bản sao tiến độ 24/12/2026: không lỗi, không mất tiến độ.
 - Đã thử bằng Edge trên Windows với cửa sổ mô phỏng điện thoại và máy tính. Kiểm tra mở 20 unit, tạo đề, copy toàn bộ prompt, giữ câu trả lời sau khi tải lại, chấm 11/12, làm lại, tìm kiếm, phát giọng ở Unit 1 và Unit 20. Ngày 24/12/2026 đã thử thêm trên Fire HD 10 thật qua cáp USB: bố cục màn hình ngang, bài kiểm tra, âm thanh và tốc độ cuộn. Chưa thử trên iPhone hay điện thoại Android thật.
 - Ngày 25/12/2026 đã thử bằng Edge với cửa sổ cỡ Fire và điện thoại: mở hết 921 thẻ, 220 bài đọc và 720 câu luyện tập, kiểm tra; nâng cấp từ bản cũ với bản lưu tiến độ ngày 24/12 và so từng chữ; thêm người học, đổi mật khẩu; hai máy cùng học khi mất mạng; mở app không có mạng; cập nhật khi bản mới lên dở dang. Bản này chưa thử trực tiếp trên máy Fire.
 

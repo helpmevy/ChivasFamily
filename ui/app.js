@@ -225,6 +225,8 @@ function write(){
  ${input('')}<div id="feedback" aria-live="polite"></div><div class="between">${btn('words','Về thẻ từ','link')}${btn('check','Kiểm tra','primary')}${btn('skip','Từ sau','secondary')}</div></section>`
 }
 const skills=['Nghe','Đọc','Viết']
+// One sentence out of a longer speech gets the quotation marks it lost.
+const quoted=t=>(/^[^“]*”/.test(t)?'“':'')+t+(/“[^”]*$/.test(t)?'”':'')
 function generate(){
  const pool=shuffle(d.vocabulary.map((a,j)=>({a,j}))),usable=poolFor(1),spell=poolFor(3),used=new Set(),reading=[]
  const take=(list,n)=>{
@@ -234,7 +236,7 @@ function generate(){
  }
  for(const r of shuffle(d.readings)){
  if(reading.length===2)break
- const lines=r.lines.join(' ').replace(/([.!?])\s+/g,'$1\t').split('\t').filter(t=>t.length>13)
+ const lines=r.lines.join(' ').replace(/(Mrs?\.|[.!?…][”’"]*)\s+(?=["“‘A-Z0-9])/g,(t,end)=>/^M/.test(end)?t:end+'\t').split('\t').map(quoted).filter(t=>t.length>13)
  const text=shuffle(lines)[0]||r.lines.join(' ')
  const matches=[...text.matchAll(/[a-zA-Z]+(?:[’'-][a-zA-Z]+)*/g)].filter(k=>/^[a-zA-Z]{3,}$/.test(k[0]))
  const m=shuffle(matches.filter(k=>k.index>0))[0]||matches[0]

@@ -1,6 +1,6 @@
 // Opens Chivas English from this device: at once, and without a network.
 // tools/build.py writes the next line: every file the app starts from, with its content hash.
-const VERSION='20261225-1f6874',FILES={"index.html":"7aea3c84603c","ui/app.js":"7ec42fe12a1d","ui/sync.js":"8d39ac8a55ec","ui/style.css":"49eb5a03ad46","ui/data.json":"867121f76725","ui/nunito-latin-wght-normal.woff2":"ba344451eab2","ui/nunito-vietnamese-wght-normal.woff2":"61e5958cf3c7","ui/grape-logo.webp":"cb745a88b571","ui/grape-hero.webp":"6e5bcd4a3577","ui/units.webp":"41a6d63c9d0a"}
+const VERSION='20261225-3194d1',FILES={"index.html":"f31701db5046","ui/app.js":"d03693976f6e","ui/sync.js":"8d39ac8a55ec","ui/style.css":"49eb5a03ad46","ui/data.json":"55626cb866f4","ui/nunito-latin-wght-normal.woff2":"ba344451eab2","ui/nunito-vietnamese-wght-normal.woff2":"61e5958cf3c7","ui/grape-logo.webp":"cb745a88b571","ui/grape-hero.webp":"6e5bcd4a3577","ui/units.webp":"41a6d63c9d0a"}
 const base=self.registration.scope,CODE='chivas-english-app-'+VERSION,MEDIA='chivas-english-media'
 
 // Every file is checked against its hash, so a half-published update is never taken:

@@ -43,8 +43,10 @@ def spoken(reading):
         lines=[t.strip() for t in page.split('\n') if t.strip()]
         text=''.join(a+join(a,b,song) for a,b in zip(lines,lines[1:]))+lines[-1]
         text=re.sub(r'\s*(\. ?){3,}','… ',text)
+        # no rest inside "Mr. Black" or "10:30"
+        text=re.sub(r'(\d):(?=\d\d\b)',r'\1 ',text.replace('Mr. ','Mister ').replace('Mrs. ','Misses '))
         # a sentence goes on when a small letter follows, or "Jonny says" follows a quotation
-        parts=re.split(r'(?<!\bMr\.)(?<!\bMrs\.)(?<!\bMs\.)(?<!\bDr\.)(?<=[.!?…])\s+(?=["“‘(]*[A-Z0-9])|(?<=[.!?…]["”’)])\s+(?=["“‘(]*[A-Z0-9])(?!(?:[A-Z]\w+ ){1,3}(?:says|said|asks|asked|shouts|shouted|yells|yelled|cries|cried)\b)',text)
+        parts=re.split(r'(?<!\bMs\.)(?<!\bDr\.)(?<=[.!?…])\s+(?=["“‘(]*[A-Z0-9])|(?<=[.!?…]["”’)])\s+(?=["“‘(]*[A-Z0-9])(?!(?:[A-Z]\w+ ){1,3}(?:says|said|asks|asked|shouts|shouted|yells|yelled|cries|cried|thought)\b)',text)
         parts=[t.strip() for t in parts if re.search(r'\w',t)]
         tiny=[len(t.split())<3 for t in parts]+[False]
         said+=[[t,.4 if tiny[i] and tiny[i+1] else REST] for i,t in enumerate(parts)]
