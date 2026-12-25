@@ -1,6 +1,8 @@
-// sync.js is asked for with this file's own version stamp, so the two always belong together
-const {slot,local,start,queue,sync,users,current,learned,waiting,secure,add,login,change,forget,everyone,open}=await import('./sync.js'+new URL(import.meta.url).search).catch(e=>{document.getElementById('app').textContent='Không tải được Chivas English. Kiểm tra mạng và mở lại trang.';throw e})
+// sync.js is asked for with the page's version stamp, so all files belong together. (This file's
+// own address does not carry it: the service worker answers from a copy kept under another name.)
+const {slot,local,start,queue,sync,users,current,learned,waiting,secure,add,login,change,forget,everyone,open}=await import('./sync.js'+version()).catch(e=>{document.getElementById('app').textContent='Không tải được Chivas English. Kiểm tra mạng và mở lại trang.';throw e})
 const $=q=>document.querySelector(q), app=$('#app'), audio=$('#audio')
+function version(){return typeof stamp==='undefined'?new URL(import.meta.url).search:stamp}
 const themes=['Animal Friends','Rainy Days','Playtime','On the Farm','Fresh Fruit','Sweet Treats','My Toys','Feeling Good','At Home','Sun & Sky','By the Sea','Getting Dressed','My School','Farm Life','In the Garden','At the Table','The Weather','Around Town','With Love','Summer Days']
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const id=i=>'U'+String(i+1).padStart(2,'0'), label=i=>'Unit '+id(i).slice(1)
@@ -56,7 +58,7 @@ const newPass=(name,label='Mật khẩu')=>field(name,label,'minlength="4" maxle
 const askPass=()=>field('pass','Mật khẩu','type="password" maxlength="64"')
 const sheet=(title,text,fields,submit,more='')=>`<form><h3>${title}</h3>${text?'<p>'+text+'</p>':''}${fields}<div class="controls"><button class="primary">${submit}</button>${btn('form:','Huỷ','link')}${more}</div></form>`
 function settings(){
- const me=current(),all=users().list
+ const me=current(),all=users().list,made=/^\?v=(\d{4})(\d\d)(\d\d)-(\w+)$/.exec(version())
  const sheets={
  add:()=>sheet('Thêm người học',me.locked?'Người mới có tiến độ riêng, học từ đầu.':'Có thêm người học thì mỗi người cần tên và mật khẩu riêng. Tiến độ đang có được giữ nguyên.',
  (me.locked?'':'<h4>Người đang học trên máy này</h4><div class="pair">'+nameField('myName')+newPass('myPass')+'</div><h4>Người học mới</h4>')+'<div class="pair">'+nameField('name')+newPass('pass')+'</div>','Thêm người học'),
@@ -70,7 +72,7 @@ function settings(){
  ${form?sheets[form]():`<div class="controls">${btn('form:add',icon('user-plus',18)+'Thêm người học','secondary')}${btn('form:login','Đăng nhập tài khoản đã có','link')}</div>`}
  ${row('Mật khẩu',me.locked?'Đã đặt cho '+esc(me.name)+'.':'Chưa đặt. Mở app là vào học ngay.',btn('form:secure',me.locked?'Đổi':'Đặt mật khẩu','link'))}
  ${row('Lưu trên mạng',waiting()?'Phần học mới nhất đang chờ mạng để lưu.':me.at?'Đã lưu đủ, kiểm tra lúc '+when(me.at)+'.':'Tự lưu khi bắt đầu học.')}
- ${row('Phiên bản',version,btn('update','Kiểm tra bản mới','link'))}</section>`
+ ${row('Phiên bản',made?`${made[3]}/${made[2]}/${made[1]} · ${made[4]}`:'Đóng hẳn app rồi mở lại để chuyển sang bản mới.',btn('update','Kiểm tra bản mới','link'))}</section>`
 }
 const problems={name:'Hãy nhập tên, tối đa 24 ký tự.',short:'Mật khẩu cần ít nhất 4 ký tự.',taken:'Tên này đã có người dùng. Hãy chọn tên khác, hoặc đăng nhập nếu đó là tài khoản của bạn.',wrong:'Tên hoặc mật khẩu không đúng.',wait:'Nhập sai nhiều lần quá. Hãy đợi 10 phút rồi thử lại.',limit:'Hôm nay đã tạo quá nhiều tài khoản. Hãy thử lại vào ngày mai.'}
 const trouble=e=>notify(problems[e.code]||'Chưa kết nối được. Hãy kiểm tra mạng rồi thử lại.')
@@ -431,7 +433,6 @@ function take(t){
  if(units[i])s=status(i)
  if(audio.paused&&!form&&document.activeElement?.tagName!=='INPUT')render('as is')
 }
-const stamp=new URL(import.meta.url).search,version=stamp.replace(/^\?v=(\d{4})(\d\d)(\d\d)-(\w+)$/,'$3/$2/$1 · $4')
 // The service worker opens the app from this device at once and fetches new versions behind it.
 // A new version takes over before anyone has touched the page, or while the app is out of sight.
 const worker=navigator.serviceWorker,had=worker?.controller
