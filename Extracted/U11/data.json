@@ -117,10 +117,10 @@
       "title": "The Zoo",
       "pdf_page": 98,
       "lines": [
-        "At the zoo\nAt the zoo\nwe can see…\nwe can see…\na kangaroo,\na kangaroo,\na camel, and\na camel, and\na chimpanzee.\na chimpanzee.",
-        "At the zoo\nAt the zoo\nwe can see…\nwe can see…\na koala,\na koala,\na panda, and\na panda, and\na snake in a tree.\na snake in a tree.",
+        "At the zoo\nwe can see…\na kangaroo,\na camel, and\na chimpanzee.",
+        "At the zoo\nwe can see…\na koala,\na panda, and\na snake in a tree.",
         "At the zoo\nwe can see…\nan alligator,\na llama, and\na fat monkey.",
-        "At the zoo\nAt the zoo\nwe can see…\nwe can see…\nanimals looking\nanimals looking\nat you and\nat you and\nat me!\nat me!"
+        "At the zoo\nwe can see…\nanimals looking\nat you and\nat me!"
       ]
     },
     {

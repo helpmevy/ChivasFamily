@@ -8,3 +8,5 @@ __pycache__/
 *.onnx
 voices-v1.0.bin
 *.part
+/cloud/.wrangler/
+/cloud/.dev.vars

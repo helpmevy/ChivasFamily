@@ -48,16 +48,10 @@ on a green farm,
 a green owl
 on a green barn.  
 Green, green,
-Green, green,
-green, I like
 green, I like
 the color green.
-the color green.
-Green, green,
 Green, green,
 green, let’s paint
-green, let’s paint
-everything green!
 everything green!
 
 ## Four

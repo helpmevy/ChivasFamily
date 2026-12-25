@@ -214,7 +214,7 @@ And Jonny caught a fish.
 Then Jenny caught one too.  
 They carried the fish back to their camp.  
 Oh wow!  
-are big fish.  
+Those are big fish.  
 Said mama.  
 Jonny and Jenny brought some wood to Papa.  
 He lit a match and started a fire.  

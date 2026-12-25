@@ -61,7 +61,7 @@ SHARED READING BIG BOOK · Bản chép tự động từ âm thanh, cần kiểm
 I jumped and yelled with Susie and I will tell you why.  
 We thought we saw a bee, but it was a Firefly.  
 This bug was such a funny thing.  
-It flashed a yellow light off and on so it could see and play.  
+It flashed a yellow light off and on so it could see and play  
 all through the night.
 
 ## Just Right

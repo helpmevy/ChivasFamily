@@ -258,7 +258,6 @@ Thank you.
 Said Mr.  
 Black, and thank you for fixing my roof.  
 I heard you up there.  
-there.  
 Well, I wouldn't want you to get wet when it rains.  
 Said, Papa.  
 Now.  

@@ -89,24 +89,14 @@ to the zoo!
 _SHARED READING BIG BOOK · PDF 98_
 
 At the zoo
-At the zoo
-we can see…
 we can see…
 a kangaroo,
-a kangaroo,
 a camel, and
-a camel, and
-a chimpanzee.
 a chimpanzee.  
 At the zoo
-At the zoo
-we can see…
 we can see…
 a koala,
-a koala,
 a panda, and
-a panda, and
-a snake in a tree.
 a snake in a tree.  
 At the zoo
 we can see…
@@ -114,14 +104,9 @@ an alligator,
 a llama, and
 a fat monkey.  
 At the zoo
-At the zoo
-we can see…
 we can see…
 animals looking
-animals looking
 at you and
-at you and
-at me!
 at me!
 
 ## What I Saw

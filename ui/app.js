@@ -1,14 +1,15 @@
+// sync.js is asked for with this file's own version stamp, so the two always belong together
+const {slot,local,start,queue,sync,users,current,learned,waiting,secure,add,login,change,forget,everyone,open}=await import('./sync.js'+new URL(import.meta.url).search).catch(e=>{document.getElementById('app').textContent='Không tải được Chivas English. Kiểm tra mạng và mở lại trang.';throw e})
 const $=q=>document.querySelector(q), app=$('#app'), audio=$('#audio')
 const themes=['Animal Friends','Rainy Days','Playtime','On the Farm','Fresh Fruit','Sweet Treats','My Toys','Feeling Good','At Home','Sun & Sky','By the Sea','Getting Dressed','My School','Farm Life','In the Garden','At the Table','The Weather','Around Town','With Love','Summer Days']
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const id=i=>'U'+String(i+1).padStart(2,'0'), label=i=>'Unit '+id(i).slice(1)
-const get=async path=>{const res=await fetch(root+path,{cache:'no-cache'});if(!res.ok)throw Error(path);return res.json()}
-let ipa,pictures,meanings,icons,units,voice,state={},timer,active='',route,view,i,d,s,rate=1,hidden=false,query='',saved
-try{saved=localStorage.getItem('chivasEnglish1');state=JSON.parse(saved)||{}}catch{}
+let ipa,pictures,meanings,icons,units,voice,pics,state={},timer,active='',route,view,i,d,s,rate=1,hidden=false,query='',saved
+try{saved=localStorage.getItem(slot);state=JSON.parse(saved)||{}}catch{}
 function notify(t){$('#toast').textContent=t;$('#toast').className='show';clearTimeout(timer);timer=setTimeout(()=>$('#toast').className='',3200)}
-function save(){try{const t=JSON.stringify(state);localStorage.setItem('chivasEnglish1',t);saved=t}catch{notify('Thiết bị không cho phép lưu tiến độ.')}}
+function save(){try{const t=JSON.stringify(state);if(t===saved)return;localStorage.setItem(slot,t);saved=t;queue()}catch{notify('Thiết bị không cho phép lưu tiến độ.')}}
 const icon=(name,n=21)=>`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">${icons[name]}</svg>`
-const btn=(action,text,cls='',title='')=>`<button type="button" data-act="${action}" class="${cls}" ${title?'aria-label="'+title+'"':''}>${text}</button>`
+const btn=(action,text,cls='',title='')=>`<button type="button" data-act="${esc(action)}" class="${cls}" ${title?'aria-label="'+title+'"':''}>${text}</button>`
 const art=j=>`<span class="art c${j%6}"><i style="background-position:${(j%4)*100/3}% ${Math.floor(j/4)*25}%"></i></span>`
 const progress=(n,total)=>`<div class="bar"><i style="width:${100*n/total}%"></i></div>`
 function status(j){return state[id(j)]??={words:[],books:[],w:0,r:0,scores:[]}}
@@ -18,10 +19,11 @@ function stats(j){
 }
 const tabs=[['words','volume-2','Từ vựng'],['read','book-open','Bài đọc'],['test','clipboard-check','Kiểm tra'],['prompt','mic','Prompt AI']]
 function header(){
- return `<header><div class="wrap"><a class="logo" href="#home"><img src="${root}ui/grape-logo.webp" width="40" height="40" alt="">Chivas<span>English</span></a><nav>${[['home','house','Trang chủ'],['library','book-open','Thư viện'],['stats','chart-no-axes-column','Tiến độ']].map(([v,n,t])=>btn(v,icon(n)+t,view==v?'selected':'')).join('')}</nav><div class="daily" title="Số ngày đã học">${icon('flame',18)}<b></b></div></div></header>`
+ const many=users().list.length>1
+ return `<header><div class="wrap"><a class="logo" href="#home"><img src="${root}ui/grape-logo.webp" width="40" height="40" alt="">Chivas<span>English</span></a><nav>${[['home','house','Trang chủ'],['library','book-open','Thư viện'],['stats','chart-no-axes-column','Tiến độ'],['settings','settings','Cài đặt']].map(([v,n,t])=>btn(v,icon(n)+t,view==v?'selected':'')).join('')}</nav>${many?btn('settings',icon('flame',18)+'<span>'+esc(current().name||'Người học')+'</span><b></b>','daily','Đổi người học'):'<div class="daily" title="Số ngày đã học">'+icon('flame',18)+'<b></b></div>'}</div></header>`
 }
 function track(){
- const day=new Date().toLocaleDateString('sv-SE')
+ const now=new Date(),day=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
  state.days=[...new Set([...(state.days||[]),day])];save()
 }
 function cards(){
@@ -42,13 +44,69 @@ function home(){
  <div class="grid">${cards()}</div>`
 }
 function library(){return `<h1>Thư viện</h1><label class="search">${icon('search')}<input type="search" placeholder="Tìm unit, từ vựng hoặc tên bài…" aria-label="Tìm bài"></label><div class="grid">${cards()}</div>`}
+const when=t=>new Date(t).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})
+const totals=u=>`${u.words} từ · ${u.books} bài đọc · ${u.scores} lần kiểm tra`
+const count=x=>{const n=f=>units.reduce((a,_,j)=>a+(x[id(j)]?.[f]?.length||0),0);return {words:n('words'),books:n('books'),scores:n('scores')}}
+const called=u=>u.name||'Người học trên máy này'
+let form='',picked,draft={},found=[]
+const field=(name,label,more)=>`<label>${label}<input name="${name}" value="${esc(draft[name]||'')}" required autocomplete="off" ${more}></label>`
+const nameField=(name,label='Tên')=>field(name,label,'maxlength="24"')
+// a new password stays readable while it is typed, so nobody locks themselves out by a slip
+const newPass=(name,label='Mật khẩu')=>field(name,label,'minlength="4" maxlength="64" placeholder="Ít nhất 4 ký tự" autocapitalize="none" autocorrect="off" spellcheck="false"')
+const askPass=()=>field('pass','Mật khẩu','type="password" maxlength="64"')
+const sheet=(title,text,fields,submit,more='')=>`<form><h3>${title}</h3>${text?'<p>'+text+'</p>':''}${fields}<div class="controls"><button class="primary">${submit}</button>${btn('form:','Huỷ','link')}${more}</div></form>`
+function settings(){
+ const me=current(),all=users().list
+ const sheets={
+ add:()=>sheet('Thêm người học',me.locked?'Người mới có tiến độ riêng, học từ đầu.':'Có thêm người học thì mỗi người cần tên và mật khẩu riêng. Tiến độ đang có được giữ nguyên.',
+ (me.locked?'':'<h4>Người đang học trên máy này</h4><div class="pair">'+nameField('myName')+newPass('myPass')+'</div><h4>Người học mới</h4>')+'<div class="pair">'+nameField('name')+newPass('pass')+'</div>','Thêm người học'),
+ login:()=>sheet('Đăng nhập tài khoản đã có','Dùng tên và mật khẩu đã đặt ở máy khác để học tiếp ở đây.','<div class="pair">'+nameField('name')+askPass()+'</div>','Đăng nhập'),
+ secure:()=>sheet(me.locked?'Đổi tên hoặc mật khẩu':'Đặt mật khẩu','Dùng tên và mật khẩu này để học tiếp trên máy khác. Máy này vẫn vào học ngay.','<div class="pair">'+nameField('name')+newPass('pass',me.locked?'Mật khẩu mới':undefined)+'</div>','Lưu'),
+ enter:()=>{const u=all.find(x=>x.slot===picked);return sheet('Vào tài khoản '+esc(u.name),'',askPass(),'Vào học',u.slot==='chivasEnglish1'?'':'<button class="link" value="forget">Gỡ khỏi máy này</button>')}
+ }
+ const row=(title,text,button='')=>`<div class="recap"><div><strong>${title}</strong><br><span>${text}</span></div>${button}</div>`
+ return `<section class="panel narrow setup"><h1>Cài đặt</h1><h2>Người học</h2>
+ ${all.map((u,k)=>btn('who:'+k,`<span class="badge c${k%3}">${icon('user',26)}</span><span class="info"><strong>${esc(called(u))}</strong><span>${totals(count(u.slot===slot?state:learned(u.slot)))}</span></span>${u.slot===slot?'<b>Đang học</b>':icon('chevron-right')}`,'unit result')).join('')}
+ ${form?sheets[form]():`<div class="controls">${btn('form:add',icon('user-plus',18)+'Thêm người học','secondary')}${btn('form:login','Đăng nhập tài khoản đã có','link')}</div>`}
+ ${row('Mật khẩu',me.locked?'Đã đặt cho '+esc(me.name)+'.':'Chưa đặt. Mở app là vào học ngay.',btn('form:secure',me.locked?'Đổi':'Đặt mật khẩu','link'))}
+ ${row('Lưu trên mạng',waiting()?'Phần học mới nhất đang chờ mạng để lưu.':me.at?'Đã lưu đủ, kiểm tra lúc '+when(me.at)+'.':'Tự lưu khi bắt đầu học.')}
+ ${row('Phiên bản',version,btn('update','Kiểm tra bản mới','link'))}</section>`
+}
+const problems={name:'Hãy nhập tên, tối đa 24 ký tự.',short:'Mật khẩu cần ít nhất 4 ký tự.',taken:'Tên này đã có người dùng. Hãy chọn tên khác, hoặc đăng nhập nếu đó là tài khoản của bạn.',wrong:'Tên hoặc mật khẩu không đúng.',wait:'Nhập sai nhiều lần quá. Hãy đợi 10 phút rồi thử lại.',limit:'Hôm nay đã tạo quá nhiều tài khoản. Hãy thử lại vào ngày mai.'}
+const trouble=e=>notify(problems[e.code]||'Chưa kết nối được. Hãy kiểm tra mạng rồi thử lại.')
+// another learner starts from a clean page
+function restart(){location.replace('#home');location.reload()}
+app.onsubmit=async e=>{
+ e.preventDefault()
+ const button=e.submitter,f=Object.fromEntries(new FormData(e.target)),away=button?.value==='forget'
+ if(away&&!confirm('Gỡ '+users().list.find(u=>u.slot===picked).name+' khỏi máy này? Tiến độ vẫn còn trên mạng, đăng nhập lại là có.'))return
+ draft=f;button.disabled=true
+ try{
+ if(form==='add'){if(f.myName)await secure(f.myName,f.myPass);notify('Đã thêm '+await add(f.name,f.pass)+'. Chạm vào tên để đổi người học.')}
+ else if(form==='secure'){await secure(f.name,f.pass);notify('Đã lưu tên và mật khẩu.')}
+ else if(form==='login'){await login(f.name,f.pass);return restart()}
+ else if(away){await forget(picked,f.pass);notify('Đã gỡ khỏi máy này.')}
+ else{await change(picked,f.pass);return restart()}
+ form='';draft={};app.replaceChildren()
+ }catch(err){trouble(err)}
+ render(true)
+}
+// opened only from the family's private link: #khoiphuc/<token>
+async function recover(token){
+ let html
+ try{
+ found=await everyone(token)
+ html=found.length?'<p>Chọn tài khoản để học tiếp trên máy này. Tiến độ đang có trên máy vẫn được giữ riêng.</p>'+found.map((c,k)=>btn('open:'+k,`<span class="info"><strong>${esc(c.name||c.device)}</strong><span>${totals(c)} · ${when(c.at)}</span></span>${icon('chevron-right')}`,'unit result')).join(''):'<p>Chưa có tài khoản nào.</p>'
+ }catch(e){html='<p>'+(e.code==='token'?'Đường dẫn khôi phục không đúng.':'Chưa kết nối được. Hãy kiểm tra mạng rồi mở lại đường dẫn.')+'</p>'}
+ if(view==='khoiphuc')$('main').innerHTML='<h1>Khôi phục tiến độ</h1>'+html
+}
 function report(){
  const scores=units.flatMap((_,j)=>status(j).scores)
  return `<h1>Tiến độ của bạn</h1><div class="summary">${[['Mục từ đã nhớ',units.reduce((a,_,j)=>a+status(j).words.length,0)],['Bài đã đọc',units.reduce((a,_,j)=>a+status(j).books.length,0)],['Lượt kiểm tra',scores.length]].map(([t,x])=>`<div><strong>${x}</strong>${t}</div>`).join('')}</div>
  <h2>Kết quả từng unit</h2>${units.map((u,j)=>{
  const a=status(j),p=stats(j)
  return btn('unit:'+j,`${art(j)}<span class="info"><strong>${label(j)} · ${themes[j]}</strong>${progress(p.done,p.all)}<span>${p.pct}% · ${a.scores.length?'Gần nhất '+a.scores.at(-1)+'/12 · Cao nhất '+Math.max(...a.scores)+'/12':'Chưa kiểm tra'}</span></span>${icon('chevron-right')}`,'unit result')
- }).join('')}<p>Tiến độ được lưu riêng trên thiết bị này. Mỗi từ đã nhớ, bài đã đọc và lần hoàn thành kiểm tra đầu tiên được tính một bước.</p>`
+ }).join('')}<p>Tiến độ được lưu trên máy này và trên mạng. Mỗi từ đã nhớ, bài đã đọc và lần hoàn thành kiểm tra đầu tiên được tính một bước.</p>`
 }
 function shell(){
  return `<div class="crumb">${btn('home',icon('chevron-left')+'Trang chủ','link')} / ${label(i)}</div><div class="title">${art(i)}<div><h1>${label(i)} · ${themes[i]}</h1><span>${d.vocabulary.length} mục từ · ${d.readings.length} bài đọc</span></div></div>
@@ -57,13 +115,14 @@ function shell(){
  ${({words,read,prompt:promptView,test,write,practice})[view]()}`
 }
 const sound=(kind,index)=>voice[id(i)][kind][index]
+const rates=[.75,1,1.25,1.5]
 function playBtn(key,cls='primary'){return btn('play:'+key,icon('play')+'Nghe','player '+cls,'Nghe hoặc tạm dừng')}
 const speed=()=>btn('speed',rate+'×','speed','Tốc độ phát')
 const modes=['Thẻ từ','Nghe chọn ảnh','Ảnh chọn từ','Ảnh viết từ']
 const modeIcons=['book-open','headphones','circle-check','pen-line']
 const pictureKey=w=>pictures[id(i)][w]
-const picUrl=k=>root+'pictures/'+k+'.webp?v=1'
-const pic=(k,alt='',decoding='async')=>`<img class="vpic" src="${picUrl(k)}" alt="${esc(alt)}" decoding="${decoding}">`
+const picUrl=k=>root+'pictures/'+k+'.webp?v='+pics
+const pic=(k,alt='',decoding='async')=>`<img class="vpic" src="${esc(picUrl(k))}" alt="${esc(alt)}" decoding="${decoding}">`
 function modeBar(v){
  return '<div class="modes">'+modes.map((name,j)=>btn('mode:'+j,icon(modeIcons[j],18)+name,v===j?'selected':'')).join('')+'</div>'
 }
@@ -84,7 +143,7 @@ function question(q,answer){
  const imageChoice=q.mode===1
  return `<h2>${['','Nghe và chọn ảnh','Chọn từ đúng với ảnh','Viết từ trong ảnh'][q.mode]}</h2>
  ${imageChoice?'<div class="controls">'+playBtn(q.key)+speed()+'</div>':pic(q.img,'Hình minh họa cần đoán')}
- ${q.options?'<div class="choices">'+q.options.map((a,k)=>btn('answer:'+k,imageChoice?pic(pictureKey(a)):esc(a),a===answer?'current':'',imageChoice?'Ảnh '+(k+1):'')).join('')+'</div>':input(answer||'')}`
+ ${q.options?'<div class="choices'+(imageChoice?' pictures':'')+'">'+q.options.map((a,k)=>btn('answer:'+k,imageChoice?pic(pictureKey(a)):esc(a),a===answer?'current':'',imageChoice?'Ảnh '+(k+1):'')).join('')+'</div>':input(answer||'')}`
 }
 function practice(){
  const z=s.drill
@@ -113,7 +172,7 @@ function words(){
 function list(book){
  const done=book?s.books:s.words,all=book?d.readings:d.vocabulary
  return `<section class="panel list"><div class="between"><h3>${book?'Danh sách bài':'Tất cả từ'}</h3><span>${done.length}/${all.length}</span></div>${progress(done.length,all.length)}<div class="scroll">
- ${all.map((v,j)=>btn('pick:'+j,`<span>${j+1}</span><span>${esc(book?v.title:v)}</span>${done.includes(j)?icon('circle-check',18):''}`,(book?s.r:s.w)===j?'current':'')).join('')}</div></section>`
+ ${all.map((v,j)=>btn('pick:'+j,`<span>${j+1}</span><span>${esc(book?v.title:v)}</span>`,(done.includes(j)?'done ':'')+((book?s.r:s.w)===j?'current':''))).join('')}</div></section>`
 }
 function read(){
  const r=d.readings[s.r],done=s.books.includes(s.r)
@@ -215,31 +274,68 @@ function forward(){
  }
  track();render(!z.finished)
 }
+// Redraws only what differs, so a tap does not build the whole page again.
+function patch(now,next){
+ const old=[...now.childNodes],made=[...next.childNodes]
+ made.forEach((n,k)=>{
+ const o=old[k]
+ if(!o)now.append(n)
+ else if(o.isEqualNode(n))return
+ else if(o.nodeName!==n.nodeName||n.nodeType!==1||['IMG','INPUT','TEXTAREA','svg'].includes(n.nodeName))o.replaceWith(n)
+ else{
+ for(const {name} of [...o.attributes])if(!n.hasAttribute(name))o.removeAttribute(name)
+ for(const {name,value} of n.attributes)if(o.getAttribute(name)!==value)o.setAttribute(name,value)
+ patch(o,n)
+ }
+ })
+ old.slice(made.length).forEach(n=>n.remove())
+}
+const plain={__proto__:null,home,library,stats:report,settings,khoiphuc:()=>'<h1>Khôi phục tiến độ</h1><p>Đang tìm tiến độ đã lưu…</p>'}
 function render(keep){
  if(active){audio.pause();active='';audio.removeAttribute('src');audio.load()}
  const parts=location.hash.slice(1).split('/')
  view=parts[0]||'home';i=Number(parts[1])-1
- if(!['home','library','stats'].includes(view)){
+ if(!plain[view]){
  if(!units[i]||![...tabs.map(t=>t[0]),'write','practice'].includes(view))view='home'
- else{d=units[i];s=status(i);if(view!=='prompt'){state.last=i;s.page=view;save()}}
+ else{d=units[i];s=status(i);if(view!=='prompt'&&keep!=='as is'){state.last=i;s.page=view;save()}}
  }
- query='';hidden=false
+ query='';hidden=false;if(!keep){form='';draft={}}
  if(!$('header'))app.innerHTML=header()+'<main class="wrap"></main>'
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected',b.dataset.act===view))
  $('.daily b').textContent=(state.days||[]).length+' ngày'
  const main=$('main'),fresh=route!==view+i
  route=view+i
- main.innerHTML=view==='home'?home():view==='library'?library():view==='stats'?report():shell()
+ const html=(plain[view]||shell)(),typing=document.activeElement?.id==='answer'
+ if(fresh)main.innerHTML=html
+ else{
+ const page=document.createElement('template');page.innerHTML=html
+ // what was typed or wound shows up as a difference too
+ main.querySelectorAll('input').forEach(e=>e.setAttribute('value',e.value))
+ patch(main,page.content)
+ if(typing)$('#answer')?.focus({preventScroll:true})
+ }
+ if(view==='khoiphuc')recover(parts[1])
+ if(view==='settings'&&!keep)sync().then(()=>{if(view==='settings'&&!form)render(true)})
  if(fresh||!keep)window.scrollTo(0,0)
  if(fresh&&!matchMedia('(prefers-reduced-motion:reduce)').matches)main.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})
- if(view==='words')for(let n=1;n<=2;n++){
- const key=pictureKey(d.vocabulary[(s.w+n)%d.vocabulary.length])
- if(key){const pre=new Image();pre.fetchPriority='low';pre.src=picUrl(key)}
- }
+ // plain names for the layouts below, far cheaper than asking the styles to search the page
+ main.className='wrap'+(plain[view]?'':' lesson')+($('.modes,.exercise')?' tight':'')+(!plain[view]&&d.status==='partial'?' noted':'')
+ window.requestIdleCallback?requestIdleCallback(ahead,{timeout:600}):setTimeout(ahead,50)
  const el=$('.scroll .current');if(el)el.parentElement.scrollTop=el.offsetTop-50
 }
+// quietly brings the next pictures and sounds close, so they open at once
+const near=new Set()
+function ahead(){
+ if(navigator.connection?.saveData)return
+ const image=k=>{if(k&&!near.has(k)){near.add(k);const pre=new Image();pre.fetchPriority='low';pre.src=picUrl(k)}}
+ const clip=k=>{if(k&&!near.has(k)){near.add(k);fetch(root+'heart/'+k+'.mp3',{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>near.delete(k))}}
+ if(view==='words'||view==='write')for(let n=0;n<3;n++){const w=(s.w+n)%d.vocabulary.length;clip(sound('words',w));if(view==='words')image(pictureKey(d.vocabulary[w]))}
+ if(view==='read')clip(sound('stories',s.r))
+ const z=view==='practice'?s.drill:view==='test'?s.quiz:null
+ if(z&&!z.finished)for(const q of z.qs.slice(z.pos,z.pos+2)){clip(q.key);image(q.img);if(q.mode===1)q.options.forEach(a=>image(pictureKey(a)))}
+}
 function go(v,j=i){
- const h='#'+v+(['home','stats','library'].includes(v)?'':'/'+(j+1))
+ const h='#'+v+(plain[v]?'':'/'+(j+1))
  if(h===location.hash)render();else location.hash=h
 }
 function player(){
@@ -258,9 +354,21 @@ app.oninput=e=>{
 
 app.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='answer'&&!e.isComposing)$(view==='write'?'[data-act=check]':view==='practice'?'[data-act=step]':'[data-act=forward]').click()}
 app.onclick=async e=>{
- const el=e.target.closest('button');if(!el)return
+ const el=e.target.closest('[data-act]');if(!el)return
  const [a,v]=el.dataset.act.split(':')
  const book=view==='read',pos=book?'r':'w',len=book?d?.readings.length:d?.vocabulary.length
+ if(a==='form'){form=v;draft=v==='add'?{myName:'Chivas'}:v==='secure'?{name:current().name||'Chivas'}:{};render(true);return $('form input:not([value]),form input[value=""]')?.focus()}
+ if(a==='who'){
+ const u=users().list[+v]
+ if(u.slot===slot)return
+ if(u.locked){form='enter';picked=u.slot;draft={};render(true);return $('form input').focus()}
+ await change(u.slot);return restart()
+ }
+ if(a==='open'){
+ el.disabled=true
+ try{await open(location.hash.split('/')[1],found[+v].acc);return restart()}catch(err){el.disabled=false;return trouble(err)}
+ }
+ if(a==='update')return update()
  if(a==='unit')return go('words',+v)
  if(a==='quick')return go(v,state.last||0)
  if(a==='resume'){const j=state.last||0;return go(status(j).page==='prompt'?'words':status(j).page||'words',j)}
@@ -276,7 +384,7 @@ app.onclick=async e=>{
  try{await audio.play();track()}catch(err){if(err.name!=='AbortError')notify('Chưa phát được âm thanh. Hãy thử lại.')}return
  }
  if(a==='meaning'){el.classList.toggle('shown');el.textContent=el.classList.contains('shown')?meanings[id(i)][d.vocabulary[s.w]]:'Xem nghĩa';return}
- if(a==='speed'){rate=rate===1?.8:rate===.8?.65:rate===.65?1.15:1;audio.playbackRate=rate;el.textContent=rate+'×';return}
+ if(a==='speed'){rate=rates[(rates.indexOf(rate)+1)%rates.length];audio.playbackRate=rate;el.textContent=rate+'×';return}
  if(a==='hide'){hidden=!hidden;$('article').hidden=hidden;el.textContent=hidden?'Hiện bài':'Ẩn bài';return}
  if(a==='copy'){
  const box=$('#prompt')
@@ -316,13 +424,50 @@ app.onclick=async e=>{
  else return go(a)
  track();render(['known','again','done','back','skip'].includes(a)||!book&&['next','prev'].includes(a))
 }
+// Progress that came from another tab or another device. Showing it writes nothing, or two
+// open tabs would keep answering each other.
+function take(t){
+ state=JSON.parse(t);saved=t
+ if(units[i])s=status(i)
+ if(audio.paused&&!form&&document.activeElement?.tagName!=='INPUT')render('as is')
+}
+const stamp=new URL(import.meta.url).search,version=stamp.replace(/^\?v=(\d{4})(\d\d)(\d\d)-(\w+)$/,'$3/$2/$1 · $4')
+// The service worker opens the app from this device at once and fetches new versions behind it.
+// A new version takes over before anyone has touched the page, or while the app is out of sight.
+const worker=navigator.serviceWorker,had=worker?.controller
+let touched=false,fresh=false
+async function update(){
+ const reg=await worker?.getRegistration().catch(()=>null)
+ touched=false
+ if(!reg)return location.reload()
+ try{await reg.update()}catch{return notify('Chưa kết nối được. Hãy kiểm tra mạng rồi thử lại.')}
+ if(fresh)return location.reload()
+ notify(reg.installing||reg.waiting?'Đang tải bản mới…':'Bạn đang dùng bản mới nhất.')
+}
+function renew(){
+ if(!fresh||touched&&!document.hidden||!audio.paused||form||Date.now()-(+sessionStorage.renewed||0)<60000)return
+ sessionStorage.renewed=Date.now();location.reload()
+}
+addEventListener('pointerdown',()=>touched=true,true)
+addEventListener('keydown',()=>touched=true,true)
 try{
- ;[ipa,pictures,meanings,icons,voice,units]=await Promise.all([get("ui/ipa.json"),get("ui/pictures.json"),get("ui/meanings.json"),get('ui/icons.json'),get('heart/index.json'),Promise.all(themes.map((_,j)=>get('Extracted/'+id(j)+'/data.json')))])
- window.onhashchange=()=>render();render()
+ const data=await(typeof lessons==='undefined'?fetch(root+'ui/data.json',{cache:'no-cache'}).then(r=>r.json()):lessons)
+ ;({units,ipa,pictures,meanings,icons,voice,pics}=data)
+ // the first picture of the app already has its styles and letters, so nothing jumps
+ if(typeof styled!=='undefined')await styled
+ await Promise.race([Promise.all(['a','ữ'].map(c=>document.fonts.load('550 16px Nunito',c))),new Promise(r=>setTimeout(r,400))]).catch(()=>{})
+ window.onhashchange=()=>render();render();start(take)
  navigator.storage?.persist?.().catch(()=>{})
  // another tab may have studied meanwhile: take its progress instead of overwriting it
- document.onvisibilitychange=()=>{
- if(document.hidden)return
- try{const t=localStorage.getItem('chivasEnglish1');if(t&&t!==saved){state=JSON.parse(t);saved=t;render(true)}}catch{}
+ const look=()=>{try{const t=localStorage.getItem(slot);if(t&&t!==saved)take(t)}catch{}}
+ addEventListener('storage',e=>{if(e.key===slot)look()})
+ document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)return renew()
+ if(current().slot!==slot)return location.reload()
+ look()
+ })
+ if(worker&&(!local||location.search==='?sw')){
+ worker.addEventListener('controllerchange',()=>{if(had){fresh=true;renew()}})
+ worker.register(root+'sw.js',{updateViaCache:'none'}).catch(()=>{})
  }
 }catch(e){console.error(e);app.innerHTML='<main>Không mở được bài học. Hãy kiểm tra mạng và <a href="">tải lại</a>.</main>'}

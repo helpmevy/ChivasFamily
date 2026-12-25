@@ -1,0 +1,10 @@
+{
+  // Tiến độ của từng người học Chivas English. Cần secret ADMIN: mã nằm trong đường dẫn khôi phục.
+  "name": "chivas-english-progress",
+  "main": "worker.js",
+  "compatibility_date": "2026-05-01",
+  "durable_objects": {"bindings": [{"name": "LEARNERS", "class_name": "Learners"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Learners"]}],
+  "workers_dev": true,
+  "preview_urls": false
+}

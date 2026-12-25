@@ -15,11 +15,13 @@
 <audio id="audio" preload="none"></audio>
 <div id="toast" role="status"></div>
 <script>
-const root=/\/grape\/(index\.html)?$/.test(location.pathname)?'../':'./';
-const stamp='?v='+Math.floor(Date.now()/300000);
-for(const [rel,href] of [['stylesheet','ui/style.css'+stamp],['icon','ui/grape-192.png'],['apple-touch-icon','ui/grape-touch-180.png']]){
- const link=document.createElement('link');link.rel=rel;link.href=root+href;document.head.append(link)
-}
+// tools/build.py writes the version stamp
+const root=/\/grape\/(index\.html)?$/.test(location.pathname)?'../':'./',stamp='?v=20261225-1867d1';
+const lessons=fetch(root+'ui/data.json'+stamp).then(r=>r.ok?r.json():Promise.reject(Error(r.status)));lessons.catch(()=>{});
+const link=(rel,href,more)=>{const l=Object.assign(document.createElement('link'),{rel,...more,href:root+href});document.head.append(l);return l};
+const styled=new Promise(done=>link('stylesheet','ui/style.css'+stamp,{onload:done,onerror:done}));
+for(const f of ['latin','vietnamese'])link('preload',`ui/nunito-${f}-wght-normal.woff2`,{as:'font',type:'font/woff2',crossOrigin:''});
+link('modulepreload','ui/sync.js'+stamp);link('icon','ui/grape-192.png');link('apple-touch-icon','ui/grape-touch-180.png');
 const script=document.createElement('script');script.type='module';script.src=root+'ui/app.js'+stamp;
 script.onerror=()=>document.getElementById('app').textContent='Không tải được Chivas English. Kiểm tra mạng và mở lại trang.';
 document.body.append(script)

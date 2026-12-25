@@ -43,12 +43,8 @@ with fish—
 there’s one,
 two, three!  
 Inside my
-Inside my
-school,
 school,
 what will I
-what will I
-see?
 see?
 A wall full of
 charts and an
@@ -59,10 +55,7 @@ A map that
 shows land and
 an ocean too!  
 Inside my school,
-Inside my school,
 what will you
-what will you
-see?
 see?  
 My friends
 and me—

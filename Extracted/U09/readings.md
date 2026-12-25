@@ -14,14 +14,9 @@ _SHARED READING POEM · PDF 98_
 
 The Kitchen  
 The kitchen is the room  
-The kitchen is the room  
-I like more than the others.  
 I like more than the others.  
 That’s where I  
-That’s where I  
 eat my food, and  
-eat my food, and  
-then I thank my mother!  
 then I thank my mother!
 
 ## My Lamp
@@ -30,14 +25,9 @@ _SHARED READING POEM · PDF 100_
 
 My Lamp  
 My mother got a lamp  
-My mother got a lamp  
-and put it near my bed.  
 and put it near my bed.  
 Now at night I can see,  
-Now at night I can see,  
 and I won’t bump my  
-and I won’t bump my  
-head!  
 head!
 
 ## Brown

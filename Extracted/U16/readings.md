@@ -268,7 +268,6 @@ Mother!
 They shouted.  
 Soon we will have vegetables in our garden.  
 Mother just shook her head and laughed with her two children.  
-children.  
 After working very hard for many weeks, Jonny and Jenny had celery, peas and zucchini in their garden.  
 Jonny, your zucchini is heavier than my peas.  
 Jenny said, look, these peas are light.  

@@ -131,7 +131,7 @@ But it is a good time to go swimming.
 So Paul goes back inside the house.  
 He unties his skates and unbuttons his shirt.  
 He unzips and unsnaps his pants.  
-He takes them all off.  
+He takes them all off,  
 his underwear too, and then puts on his swimsuit.  
 Paul goes outside again, but now it is raining.  
 Oh, what can I do in the rain?  
